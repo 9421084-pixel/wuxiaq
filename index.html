@@ -2495,6 +2495,28 @@ function ydJudge(i){const r=ydRun(),s=r.sl[i],E=YD.ev[s.e],ch=ydChance(E);const 
 function ydChance(E){const r=ydRun();let v=r.at[E.ja]||0;const z=r.zs[E.ty];if(z&&z.a===E.ja)v+=z.n;if(E.ty==='xianjing'&&r.ig>0)return 1;v=Math.max(0,Math.min(30,v));const row=YD.sc[v]||YD.sc[0];return row[Math.min(45,E.jn)]||0}
 function ydBox(i){const r=ydRun(),s=r.sl[i],E=YD.ev[s.e],out=[],msgs=[];s.dn=1;s.st=3;ydReveal(r.sl,i);ydBonus(E,out);if(E.suc&&E.suc[1].length)out.push(...(ydResult(ydPick(E.suc[1]),i,msgs)||[]));save();render();ydMsg(E.n,[E.suc?E.suc[0]:'',...msgs].filter(Boolean),out)}
 function ydBook(i){const r=ydRun(),s=r.sl[i],E=YD.ev[s.e],out=[];s.dn=1;s.st=3;ydBonus(E,out);save();render();ydMsg('書架收穫總覽',[],out)}
+/* 本版自訂（使用者指定）：至尊月卡「瑯琊玉洞一鍵通關」——自動走完本次潛入：先處理已翻開未完成的事件，再領書架、挑戰護法長老，其餘往護法長老方向（右下角）的未探索格前進；
+   戰鬥一律直接算結果（不播動畫）、判定照成功率；步數用完、護法長老打不贏或已到最深層就停下，最後顯示本次收穫 */
+function ydAuto(){const r=ydRun();if(!r)return;if(ykLv()<4){askYes('您當前未成為至尊特權用戶，無法使用一鍵通關！點擊確定前往購買月卡特權','一鍵通關').then(y=>{if(y){MAPV=false;tab=5;QYK='yk';render()}});return}
+ if(r.end){toast('已通關，請重新開始潛入');return}if(!S.team.filter(id=>S.heroes[id]).length){toast('請先佈陣');return}
+ askYes('一鍵通關會自動探索、戰鬥、判定，直到步數用完、護法長老打不贏或通關為止。確定開始？','一鍵通關').then(y=>{if(!y)return;
+ const g0={...r.gain},L0=r.L,skip=new Set();let nF=0,wF=0,nP=0,okP=0,why='';
+ const fight=(i,boss)=>{const s=r.sl[i],E=YD.ev[s.e],b=sim(null,ydFoes(E.zl,boss),ydMine()),res=b.win?E.suc:E.fail,m=[];nF++;if(b.win){wF++;s.dn=1;s.st=3;ydReveal(r.sl,i);if(E.k==='l')ydBonus(E,[])}else skip.add(r.L+':'+i);
+  if(res&&res[1].length)ydResult(ydPick(res[1]),i,m);if(b.win&&E.k==='l'){const C=YD.lay[ydLayKey(r.L)];if(C.last||!YD.lay[ydLayKey(r.L+1)])r.end=1;else ydLayer(r.L+1)}return b.win};
+ const judge=i=>{const s=r.sl[i],E=YD.ev[s.e],ok=Math.random()<ydChance(E),m=[];nP++;if(ok)okP++;if(E.ty&&r.zs[E.ty]){r.zs[E.ty].u--;if(r.zs[E.ty].u<=0)delete r.zs[E.ty]}s.dn=1;s.st=3;ydReveal(r.sl,i);const res=ok?E.suc:E.fail;if(res&&res[1].length)ydResult(ydPick(res[1]),i,m)};
+ const box=i=>{const s=r.sl[i],E=YD.ev[s.e],m=[];s.dn=1;s.st=3;ydReveal(r.sl,i);ydBonus(E,[]);if(E.suc&&E.suc[1].length)ydResult(ydPick(E.suc[1]),i,m)};
+ const act=i=>{const E=YD.ev[r.sl[i].e];if(!E){r.sl[i].dn=1;return}if(E.k==='b')box(i);else if(E.k==='p')judge(i);else fight(i,E.k==='l')};
+ for(let g=0;g<3000&&!r.end;g++){const sl=r.sl,K=i=>r.L+':'+i;
+  let i=sl.findIndex((s,j)=>j&&j!==13&&j!==26&&j!==39&&s.st===3&&!s.dn&&s.e&&YD.ev[s.e]&&!skip.has(K(j)));if(i>0){act(i);continue}
+  i=[13,26].find(j=>sl[j].st!==1&&!sl[j].dn&&ydAround(j));if(i!=null){const s=sl[i],E=YD.ev[s.e];s.dn=1;s.st=3;if(E)ydBonus(E,[]);continue}
+  if(sl[39].st!==1&&!sl[39].dn&&ydAround(39)){if(skip.has(K(39))){why='護法長老打不贏';break}if(!fight(39,true)){why='護法長老打不贏';break}continue}
+  if(sl[39].dn&&!r.end){ydLayer(r.L+1);continue}
+  const fr=sl.map((s,j)=>j).filter(j=>j&&j!==13&&j!==26&&j!==39&&sl[j].st===2);if(!fr.length){why='沒有可以探索的格子';break}
+  if(r.steps<=0){why='行動步數已用完';break}
+  {const dd=j=>Math.abs(4-Math.floor(j/8))+Math.abs(7-j%8),m=Math.min(...fr.map(dd)),best=fr.filter(j=>dd(j)===m);i=best[Math.floor(Math.random()*best.length)]}/* 往護法長老（右下角）方向前進 */const s=sl[i],E=s.e&&YD.ev[s.e];r.steps--;s.st=3;if(!E||!(E.blk&&E.k==='f'))ydReveal(sl,i);if(!E){s.dn=1;continue}act(i)}
+ if(r.end)why='已通過最深層';save();YDV='maze';render();
+ const out=Object.keys(r.gain).map(t=>[t,(r.gain[t]||0)-(g0[t]||0)]).filter(x=>x[1]>0);
+ ydMsg('一鍵通關結果',[`${why}（第${L0+1}層→第${r.L+1}層）`,`戰鬥 ${wF}/${nF} 勝　判定 ${okP}/${nP} 成功`],out)})}
 const ydAround=i=>ydNb(i).every(j=>{const s=ydRun().sl[j];return!s.e||s.e==='begin'||s.dn||(s.st===3&&!s.e)});
 function ydTouch(i){const r=ydRun();if(!r)return;if(r.end){toast('後續關卡暫被封鎖，敬請期待');return}const s=r.sl[i];
  if(s.st===1){/* 本版：灰色未探索的格子點了給提示，避免誤以為壞掉 */const blk=ydNb(i).some(j=>{const t=r.sl[j],E2=t.e&&YD.ev[t.e];return t.st===3&&E2&&E2.blk&&!t.dn});toast(blk?'被旁邊的阻擋戰鬥擋住了，先打贏那場戰鬥才能往這裡探索':'這一格還沒探索到，請先打開相鄰（上下左右）的咖啡色格子');return}if(i===0){if(r.L===0){toast('少俠，你已經處在第一層');return}askYes(`要回到第${['一','二','三','四','五'][r.L-1]}層嗎？（不消耗步數，這一層的進度會保留）`,'返回上一層').then(y=>{if(!y)return;ydLayer(r.L-1);save();render()});return}
@@ -2556,6 +2578,7 @@ function ydAfter(){if(EVB&&EVB.kind==='yd'&&!EVB.done){scene(EVB.b,EVB.bg||'bg_s
   qtx(R,'txtSteps','剩餘步數：');qtx(R,'stepNums',r.steps);for(const[a,n]of YDA){qtx(R,'txt_'+a,n+'：');qtx(R,a,r.at[a])}qtx(R,'txtAttr5','戰鬥屬性：');qtx(R,'attr5',(r.my>=0?'+':'')+Math.round(r.my*100)+'%');{const e=qn(R,'attr5');if(e)e.style.color=r.my<0?'#ff4a3a':''}{const e=qn(R,'txtAttr5');if(e)e.style.fontSize='16px'}
   qshow(R,'mcTick',!!d.quick);
   pe2(qn(R,'btnGain')).onclick=ydGain;pe2(qn(R,'btnStatus')).onclick=ydTools;pe2(qn(R,'btnSign')).onclick=ydState;
+  {/* 至尊月卡一鍵通關（本版自訂按鈕，樣式同玉洞狀態） */const ab=qAdd(R,`<button style="position:relative;width:100%;height:100%;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',62)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('一鍵通關',300,null,26)}</span></button>`,{l:520,t:563,w:186,h:62});ab.style.pointerEvents='auto';ab.querySelector('button').onclick=ydAuto}
   pe2(qn(R,'btnJump')).onclick=()=>{if(ykLv()<2){askYes('您當前未成為鑽石特權以上用戶，無法進行快速戰鬥！點擊確定前往購買鑽石以上特權。','快速戰鬥').then(y=>{if(y){tab=5;QYK='yk';render()}});return}d.quick=!d.quick;if(d.quick)toast('您以開啟快速戰鬥');save();render()};
   {const sec=R.querySelectorAll('[data-n="txtSecret"]');}const own2=R.querySelectorAll('[data-n="secretNum"]');
   // 40 格（原作 YudongQianruView.initList：每列 8 格、格距 83，左上角 (288,428)）
@@ -4519,9 +4542,9 @@ const YKR=[[['IK067',1],['ID010',3],['IP10539',1]],[['IK066',1],['ID010',3],['ID
 const YKX=[['每天登錄可領取青銅鑰匙×1、小喇叭×3、白金月卡突破包','可直接跳過掠奪戰鬥','勇闖魔教每日可挑戰 3 次'],
  ['每天登錄可領取白銀鑰匙×1、小喇叭×3、鉆石月卡突破包','可直接跳過掠奪戰鬥','勇闖魔教每日可挑戰 3 次','開啟勇闖魔教快速戰鬥'],
  ['每天登錄可領取紫金鑰匙×1、叫花雞×1、茯苓膏×20、風雲券×3、傳說月卡突破包','可直接跳過掠奪戰鬥','勇闖魔教每日可挑戰 3 次','開啟勇闖魔教快速戰鬥','增加群體修煉一鍵保存功能','關卡掃蕩次數每天增加 200 次'],
- ['每天登錄可領取紫金鑰匙×1、叫花雞×1、茯苓膏×20、風雲券×3、至尊月卡突破包','可直接跳過掠奪戰鬥','勇闖魔教每日可挑戰 3 次','開啟勇闖魔教快速戰鬥','增加群體修煉一鍵保存功能','關卡掃蕩次數每天增加 500 次']];
+ ['每天登錄可領取紫金鑰匙×1、叫花雞×1、茯苓膏×20、風雲券×3、至尊月卡突破包','可直接跳過掠奪戰鬥','勇闖魔教每日可挑戰 3 次','開啟勇闖魔教快速戰鬥','增加群體修煉一鍵保存功能','關卡掃蕩次數每天增加 500 次','增加裝備強化清除功能','增加瑯琊玉洞一鍵通關功能']];
 // 原作特權說明（str_newyk001～004_desc 原文）
-const YKD0=["購買後持續30天\n1.每天登錄可領取青銅鑰匙*1、小喇叭*3、白金月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能", "購買後持續30天\n1.每天登錄可領取白銀鑰匙*1、小喇叭*3、風雲券*3、鉆石月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.增加勇闖魔教一鍵跳過最多1000關的功能", "購買後持續30天\n1.每天登錄可領取紫金鑰匙*1、叫花雞*1、茯苓膏*20、風雲券*3、傳說月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.每天可免費走馬觀花雲遊一次\n7.增加群體修煉一鍵保存功能\n8.增加勇闖魔教一鍵跳過最多3000關的功能\n9.增加天下第一首回合跳過功能\n10.副本掃蕩次數每天增加200次", "購買後持續30天\n1.每天登錄可領取紫金鑰匙*1、叫花雞*1、茯苓膏*20、風雲券*3、至尊月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.每天可免費走馬觀花雲遊一次\n7.增加群體修煉一鍵保存功能\n8.增加勇闖魔教一鍵跳過最多5000關的功能\n9.增加天下第一首回合跳過功能\n10.副本掃蕩次數每天增加500次\n11.增加裝備強化清除功能"];
+const YKD0=["購買後持續30天\n1.每天登錄可領取青銅鑰匙*1、小喇叭*3、白金月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能", "購買後持續30天\n1.每天登錄可領取白銀鑰匙*1、小喇叭*3、風雲券*3、鉆石月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.增加勇闖魔教一鍵跳過最多1000關的功能", "購買後持續30天\n1.每天登錄可領取紫金鑰匙*1、叫花雞*1、茯苓膏*20、風雲券*3、傳說月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.每天可免費走馬觀花雲遊一次\n7.增加群體修煉一鍵保存功能\n8.增加勇闖魔教一鍵跳過最多3000關的功能\n9.增加天下第一首回合跳過功能\n10.副本掃蕩次數每天增加200次", "購買後持續30天\n1.每天登錄可領取紫金鑰匙*1、叫花雞*1、茯苓膏*20、風雲券*3、至尊月卡突破包\n2.可直接跳過掠奪戰鬥和掠奪掃蕩\n3.開啟小夥伴保存還原功能\n4.開啟秘籍撰寫保存還原功能\n5.開啟威望鎖定功能和玉洞跳過戰鬥功能\n6.每天可免費走馬觀花雲遊一次\n7.增加群體修煉一鍵保存功能\n8.增加勇闖魔教一鍵跳過最多5000關的功能\n9.增加天下第一首回合跳過功能\n10.副本掃蕩次數每天增加500次\n11.增加裝備強化清除功能\n12.增加瑯琊玉洞一鍵通關功能"];
 const ykS=()=>S.yk||(S.yk={t:0,end:0,got:''});
 function ykLv(){const y=S&&S.yk;return y&&y.t&&Date.now()<y.end?y.t:0}
 function ykNeed(t,what){toast(`需開通${YKN[t-1]}以上月卡才能${what}（奇遇→月光寶劍）`)}
