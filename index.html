@@ -546,7 +546,12 @@ const CURI={silver:'yl',gold:'yb'},money=(c,v)=>`<img class="cur" src="a/ui/hero
 const NTF={HA003:'SA506',HA004:'SB103',HA027:'SA508',HA045:'SA540'};
 const ntOld=id=>!!(NTF[id]&&S.heroes&&S.heroes[id]&&!S.heroes[id].nt);
 function ntfInit(){for(const id in NTF){const H=HM[id];if(!H||H.sidN)continue;H.sidN=H.sid;delete H.sid;Object.defineProperty(H,'sid',{get(){return ntOld(id)&&D.sk[NTF[id]]?NTF[id]:H.sidN},set(v){H.sidN=v},enumerable:true,configurable:true})}}
-function wpick(lo,hi){const c=D.h.filter(h=>h.r!=null&&h.st&&h.pw>0&&h.r>=lo&&h.r<=hi),t=c.reduce((a,h)=>a+h.pw,0);let x=Math.random()*t;for(const h of c){x-=h.pw;if(x<0)return h}return c[0]}
+function wpick(lo,hi,up){const c=D.h.filter(h=>h.r!=null&&h.st&&h.pw>0&&h.r>=lo&&h.r<=hi),U=up?rupList():[],w=h=>h.pw*(U.includes(h.id)?2:1),t=c.reduce((a,h)=>a+w(h),0);let x=Math.random()*t;for(const h of c){x-=w(h);if(x<0)return h}return c[0]}
+/* 本週俠客加倍（本版自訂，使用者指定）：每週一 00:00 從最稀有（原作 pickChance＝1）的甲級俠客裡輪兩位，萬里挑一、億里挑一抽中機率 ×2 */
+const RUP0=new Date(2026,0,5).getTime();// 2026/1/5 是星期一
+function rupWk(){return Math.floor((Date.now()-RUP0)/6048e5)}
+function rupList(){const L=D.h.filter(h=>h.r===3&&h.st&&h.pw===1).map(h=>h.id).sort();if(L.length<2)return L;const w=rupWk(),n=L.length,o=(w*2)%n;let a=L[o],b=L[(o+1)%n];return[a,b]}
+function rupNext(){const s=new Date(RUP0+(rupWk()+1)*6048e5);return s}
 function tierOdds(T){const c=D.h.filter(h=>h.r!=null&&h.st&&h.pw>0&&h.r>=T.lo&&h.r<=T.hi),t=c.reduce((a,h)=>a+h.pw,0),o=[];for(let r=T.hi;r>=T.lo;r--){const v=c.filter(h=>h.r===r).reduce((a,h)=>a+h.pw,0)/t*100;o.push([r,v])}return o}
 const gtag=r=>`<img class="gb" src="a/ui/g${r}.png" alt="${RAR[r].n}">`;
 const DAY=()=>new Date().toDateString();
@@ -5636,10 +5641,7 @@ function jxAfter(){const old=document.querySelector('#app .jz');if(!old||!QY)ret
    else if(!f.ok&&f.cd){qshow(R,'txtTime1',0);qshow(R,'txtLimit1',0);cd.dataset.cd=f.cd;cd.dataset.cdt='後可招募'}else{qshow(R,'txtCd1',0);qtx(R,'txtLimit1',`${5-used}/5`)}}
   else{if(f.ok){qshow(R,'txtCd'+i,0);qtx(R,'txtLimit'+i,'1')}else{qshow(R,'txtTime'+i,0);qshow(R,'txtLimit'+i,0);if(f.cd){cd.dataset.cd=f.cd;cd.dataset.cdt='後可招募'}}}
   const tk=!f.ok&&(S.items.ID069||0)>=XUNN[k];qtx(R,'txtCredit'+i,f.ok?'免費':tk?`尋俠令${XUNN[k]}`:T.cost);
-  const b=qn(R,'btnPick'+i);b.disabled=busy||(!f.ok&&!tk&&!has('gold',T.cost));b.onclick=()=>recruit(k,1);
-  /* 十連抽按鈕（本版自訂，使用者指定）：原本的尋訪鈕（含字）縮小靠左，右邊放十連 */{const bx=qAbs(b,R);b.style.transformOrigin='left center';b.style.transform='translateX(-45px) scale(.75)';{const lb=R.querySelectorAll('[data-im="art_font_btn_zhaomu"]')[k];if(lb){lb.style.left=(bx.l-45+70-26)+'px';lb.style.transformOrigin='left center';lb.style.transform='scale(.82)';lb.style.top=(parseFloat(lb.style.top)+3)+'px'}}const tk10=(S.items.ID069||0)>=XUNN[k]*10,c10=T.cost*10;
-   const tb=qAdd(R,`<button style="position:relative;width:100%;height:100%;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',48)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('十連抽',300,null,22)}</span></button>`,{l:bx.l+99,t:bx.t+7,w:132,h:48});tb.style.pointerEvents='auto';const tbb=tb.querySelector('button');tbb.disabled=busy;
-   tbb.onclick=async()=>{if(busy)return;if(!tk10&&!has('gold',c10)){toast(`十連抽需要元寶 ${c10}（或尋俠令 ${XUNN[k]*10}）`);return}if(!(await askYes(`${T.n}十連抽，消耗${tk10?`尋俠令×${XUNN[k]*10}`:`元寶 ${c10}`}，確定嗎？`,'十連抽')))return;recruit(k,10)}}});
+  const b=qn(R,'btnPick'+i);b.disabled=busy||(!f.ok&&!tk&&!has('gold',T.cost));b.onclick=()=>recruit(k,1)});
  // 尋俠令數量、抽弟子送魂魄名單（消費活動期間）
  {const ev=[1,2].map(k=>xfSoulPool(k));let t=`尋俠令：${S.items.ID069||0}`;if(ev[0]&&ev[1])t+=`　｜　抽弟子送魂魄（折扣季・甲級機率提高）：百里送 ${ev[0].map(x=>HM[x[0]].n+`(${x[1]}～${x[2]})`).join('、')}；萬里送 ${ev[1].map(x=>HM[x[0]].n+`(${x[1]}～${x[2]})`).join('、')}`;
   qAdd(R,`<span class="nobm" style="font:700 15px ${FBA};color:#fff3c0;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;background:rgba(0,0,0,.7);padding:2px 10px;border-radius:10px">${t}</span>`,{l:20,t:468,w:920,h:24}).style.zIndex=50}
@@ -5649,6 +5651,7 @@ function jxAfter(){const old=document.querySelector('#app .jz');if(!old||!QY)ret
   const ok=jh>=v;qtx(R,'txtSoul'+(i+1),ok?'點擊抽取':nm);const s=qn(R,'mcSlot'+(i+1));if(s)s.classList.toggle('jxok',ok);
   const ly=qn(R,'mcLay'+(i+1));if(ly){const bt=qAdd(R,'<button class="jxslot"></button>',qAbs(ly,R)).querySelector('button');bt.title=`${nm}（需 ${v} 聚魂值）`;bt.onclick=()=>{if(!ok){toast(`${nm}：需聚魂值 ${v}（目前 ${jh}）`);return}jhClaim(i)}}});
  qtx(R,'txtJuxianDesc',ssP()?'抽弟子送魂魄活動期間，聚魂值活動暫停':'元寶招募增加聚魂值，抽取魂魄聚魂值歸零');qtx(R,'txtSoulCd',`目前聚魂值：${jh}`);
+ jx4(R);
  bmApply(w);layoutScl()}
 // ---------- 佈陣（原作 a_buzhen_chuzhan_ui2_gai：3×3 出戰格、右側上陣人數／助威／稱號／總身價、當前陣法）----------
 const icnStyle=(h,z)=>{const m=HM[h];if(!m||m.icn==null)return icStyleN(h,z);const k=m.icn;return`background-image:url(a/ui/icn.webp?v=2);background-repeat:no-repeat;background-size:${16*z}px auto;background-position:${-(k%16)*z}px ${-Math.floor(k/16)*z}px`};
@@ -8233,16 +8236,54 @@ function recruit(k,times){const T=TIERS[k];
  S.fp=S.fp||{};let g0=null;if(paid){if(!SS)S.jh=(S.jh||0)+JHP[k]*times;if(FIRSTG[k]!=null&&!S.fp[k]){g0=FIRSTG[k];S.fp[k]=1}}
  // 原作新手教學：小師妹帶去聚賢莊招募的那一次必得甲級弟子
  let ftp=null;if(FTF&&typeof ftOn==='function'&&ftOn()&&FTS[S.ft]&&FTS[S.ft].t===14&&k===2&&!S.ftg){ftp=['HA101','HA102','HA103'].filter(i=>HM[i]);S.ftg=1;window.FTG_T=Date.now()}// 新手首抽：只從快活侯、鳩智慧、任教主三位裡抽（依玩家記憶的原版）
- const res=[];S.pity=S.pity||[0,0,0];for(let q=0;q<times;q++){const[pg,pn]=PITY[k];let h;if(ftp&&ftp.length&&q===0)h=HM[ftp[Math.floor(Math.random()*ftp.length)]];else if(g0!=null&&q===0)h=wpick(g0,g0);else if(S.pity[k]+1>=pn)h=wpick(pg,T.hi);else if(SS&&Math.random()<.25)h=wpick(3,3);else h=wpick(T.lo,T.hi);
+ const res=[];S.pity=S.pity||[0,0,0];for(let q=0;q<times;q++){const[pg,pn]=PITY[k];let h;if(ftp&&ftp.length&&q===0)h=HM[ftp[Math.floor(Math.random()*ftp.length)]];else if(g0!=null&&q===0)h=wpick(g0,g0,k===2);else if(S.pity[k]+1>=pn)h=wpick(pg,T.hi,k===2);else if(SS&&Math.random()<.25)h=wpick(3,3,k===2);else h=wpick(T.lo,T.hi,k===2);
   if(h.r>=pg)S.pity[k]=0;else S.pity[k]++;
   if(!S.heroes[h.id]){S.heroes[h.id]={lv:1,exp:0,tp:0};res.push({id:h.id,nw:1})}
   else{const n=dupSouls(h.id);S.souls[h.id]=(S.souls[h.id]||0)+n;res.push({id:h.id,n})}}// 已擁有：轉為魂魄，數量照原作 heroes.returnSouls
  // 抽弟子送魂魄（原廠活動一覽：活動期間每次百里／萬里尋俠額外得到名單中一位弟子的魂魄）
  {const ev=xfSoulPool(k);if(ev){const out=[];for(let q=0;q<times;q++){const[id,a,b2]=ev[Math.floor(Math.random()*ev.length)],n=a+Math.floor(Math.random()*(b2-a+1));S.souls[id]=(S.souls[id]||0)+n;out.push(`${HM[id].n}魂魄×${n}`)}setTimeout(()=>toast('抽弟子送魂魄：'+out.join('、')),2600)}}
  last={rec:res.sort((a,b)=>(b.nw||0)-(a.nw||0)||HM[b.id].r-HM[a.id].r)};save();render();if(times>1)rcTen(res,k);else playRecruit(res,k)}
+// ---------- 億里挑一（本版自訂特殊卡池，使用者指定）：只出甲級；單抽 600、十連 6000 元寶；本週加倍俠客機率 ×2；不用免費次數、尋俠令，不加聚魂值、沒有保底 ----------
+const YLC=600;
+const YLT=60;// 億里挑一：尋俠令 60 個抵一抽（照原作 1 個尋俠令＝10 元寶的換算）
+function recruitY(times){const c=YLC*times,tn=YLT*times;if((S.items.ID069||0)>=tn)S.items.ID069-=tn;else{if(!has('gold',c)){toast(`元寶不足（需要 ${c}，或尋俠令 ${tn}）`);return}vipPay(c)}const res=[];
+ for(let q=0;q<times;q++){const h=wpick(3,3,true);if(!S.heroes[h.id]){S.heroes[h.id]={lv:1,exp:0,tp:0};res.push({id:h.id,nw:1})}else{const n=dupSouls(h.id);S.souls[h.id]=(S.souls[h.id]||0)+n;res.push({id:h.id,n})}}
+ last={rec:res.slice()};save();render();const U=rupList(),hit=res.find(x=>U.includes(x.id)),go=()=>{if(times>1)rcTen(res.sort((a,b)=>(b.nw||0)-(a.nw||0)),'億里挑一');else playRecruit(res,2)};if(hit)rupFx(hit.id,go);else go()}
+// 抽中本週加倍俠客的特效：金紫放射光芒旋轉，約 2 秒（點一下可略過）
+function rupFx(id,done){const ov=document.createElement('div');ov.id='rupfx';ov.style.cssText='position:fixed;inset:0;z-index:9500;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer';
+ ov.innerHTML=`<style>@keyframes rupspin{to{transform:rotate(360deg)}}@keyframes rupin{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes ruppulse{50%{opacity:.6}}</style><div style="position:absolute;width:1600px;height:1600px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,200,80,.38) 0 5deg,rgba(160,40,200,.2) 5deg 10deg,rgba(0,0,0,0) 10deg 20deg);animation:rupspin 6s linear infinite"></div><div style="position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,170,40,.6) 30%,rgba(170,40,210,.35) 55%,rgba(0,0,0,0) 72%);animation:ruppulse 1.2s ease-in-out infinite"></div><div style="position:relative;text-align:center;animation:rupin .7s ease-out both">${pvImg(id,300)}<div style="font:700 34px ${FBA};color:#e8a0ff;text-shadow:0 0 6px #000,0 0 10px #a020c0">${HM[id].n}</div><div style="margin-top:6px">${gtImg('億里挑一・本週加倍',300,null,26)}</div></div>`;
+ document.body.appendChild(ov);let ok=false;const end=()=>{if(ok)return;ok=true;ov.remove();done&&done()};ov.onclick=end;setTimeout(end,2200)}
+// 聚賢莊四欄（本版自訂，使用者指定）：原作三個攤位的背景右邊多接一個攤位（複製萬里挑一的攤位、人物改成紫色），整個攤位區等比縮小到原寬度放進第四欄「億里真俠客」；
+// 尋訪／十連抽按鈕移到桌子下方
+function jx4(R){const bg=R.querySelector('[data-im="fix_bg_juxianzhuang"]');if(!bg)return;const B=qAbs(bg,R),SC=954/1268,OFF=314;
+ let top=bg;while(top.parentElement&&top.parentElement!==R)top=top.parentElement;
+ const C=document.createElement('div');C.className='qa';C.style.cssText=`left:${B.l}px;top:${B.t}px;width:1268px;height:561px;transform-origin:0 0;transform:scale(${SC});background:url(a/ui/jx4.webp?v=1) 0 0/1268px 561px no-repeat`;top.after(C);
+ const cand=[...R.querySelectorAll('[data-im],[data-n],.qadd')].filter(e=>e!==bg&&!e.contains(bg)&&e!==C&&!C.contains(e));
+ const mv=[];for(const e of cand){if(mv.some(p=>p.contains(e)))continue;const a=qAbs(e,R);if(a.t>=B.t-12&&a.t<B.t+340&&a.l<960){mv.push(e);e._a=a}}
+ for(const e of mv){C.appendChild(e);e.style.left=(e._a.l-B.l)+'px';e.style.top=(e._a.t-B.t)+'px'}
+ const P=(l,t,w,h,html)=>{const d=document.createElement('div');d.className='qa qadd';d.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px`;d.innerHTML=html;C.appendChild(d);return d};
+ const yT=561-561;// 攤位座標都以背景左上為 0
+ // 第四欄標題：沿用原作標題底圖＋金色隸書字
+ {const t3=[...C.querySelectorAll('[data-im="fix_bg_bailitiaoyi"]')].pop();if(t3){const c=t3.cloneNode(true);c.style.left=(parseFloat(t3.style.left)+OFF)+'px';C.appendChild(c);P(parseFloat(c.style.left)-10,parseFloat(c.style.top)+6,250,56,`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">${gtImg('億里真俠客',300,null,36)}</div>`)}}
+ // 可能獲得：甲
+ {const lb=C.querySelector('[data-n="str_ui_255"]'),j3=[...C.querySelectorAll('[data-im="art_font_jia"]')].pop();if(lb){const c=lb.cloneNode(true);c.removeAttribute('data-n');c.style.left=(parseFloat(lb.style.left)+OFF)+'px';C.appendChild(c)}if(j3){const c=j3.cloneNode(true);c.style.left=(parseFloat(j3.style.left)+OFF)+'px';C.appendChild(c)}}
+ // 免費次數列、價格列
+ {const ref=C.querySelector('[data-n="txtLimit3"]');const tp=ref?parseFloat(ref.style.top):271;P(645+OFF,tp-16,300,32,`<div class="nobm" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 20px ${FBA};color:rgb(35,156,60)">每抽必得甲級</div>`);
+  const g3=[...C.querySelectorAll('[data-im="ui_icn_jinding"]')].pop(),c3=C.querySelector('[data-n="txtCredit3"]');if(g3){const c=g3.cloneNode(true);c.style.left=(parseFloat(g3.style.left)+OFF)+'px';c.style.display='';C.appendChild(c)}if(c3){const c=c3.cloneNode(true);c.removeAttribute('data-n');c.style.left=(parseFloat(c3.style.left)+OFF)+'px';c.style.display='';c.textContent=(S.items.ID069||0)>=YLT?`尋俠令${YLT}`:String(YLC);C.appendChild(c)}}
+ // 本週加倍標籤：萬里挑一、億里挑一兩欄
+ {const U=rupList(),tg=`<div class="nobm" style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:17px;background:linear-gradient(#d0303a,#8a1018);border:2px solid #f0c060;color:#fff6c0;font:700 19px ${FBA};text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 0 8px #f0a020">★本週加倍：${U.map(h=>HM[h].n).join('、')}</div>`;P(660,118,290,34,tg);P(660+OFF,118,290,34,tg)}
+ // 原本桌上的尋訪鈕（含字）隱藏，改在桌子下方放「尋訪」「十連抽」
+ C.querySelectorAll('[data-n^="btnPick"],[data-im="art_font_btn_zhaomu"]').forEach(e=>e.style.display='none');
+ const cx=[166,484,798,790+OFF],bw=104,bh=44,by=B.t+Math.round(400*SC)-6;
+ const mk=(x,t,dis,fn)=>{const d=qAdd(R,`<button style="position:relative;width:100%;height:100%;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',bh)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg(t,300,null,20)}</span></button>`,{l:x,t:by,w:bw,h:bh});d.style.pointerEvents='auto';const b=d.querySelector('button');b.disabled=dis;if(dis)b.style.filter='grayscale(.8)';b.onclick=fn;return d};
+ TIERS.forEach((T,k)=>{const ob=C.querySelector(`[data-n="btnPick${k+1}"]`),x=B.l+cx[k]*SC;const tk10=(S.items.ID069||0)>=XUNN[k]*10,c10=T.cost*10;
+  mk(x-bw-3,'尋訪',!!(ob&&ob.disabled),()=>ob&&!ob.disabled&&ob.onclick());
+  mk(x+3,'十連抽',busy,async()=>{if(busy)return;if(!tk10&&!has('gold',c10)){toast(`十連抽需要元寶 ${c10}（或尋俠令 ${XUNN[k]*10}）`);return}if(!(await askYes(`${T.n}十連抽，消耗${tk10?`尋俠令×${XUNN[k]*10}`:`元寶 ${c10}`}，確定嗎？`,'十連抽')))return;recruit(k,10)})});
+ {const x=B.l+cx[3]*SC;const yl=async n=>{if(busy)return;const c=YLC*n,tn=YLT*n,tk=(S.items.ID069||0)>=tn;if(!tk&&!has('gold',c)){toast(`${n>1?'十連抽':'尋訪'}需要元寶 ${c}（或尋俠令 ${tn}）`);return}if(!(await askYes(`億里挑一${n>1?'十連抽':'尋訪'}，消耗${tk?`尋俠令×${tn}`:`元寶 ${c}`}，確定嗎？`,'億里挑一')))return;recruitY(n)};
+  mk(x-bw-3,'尋訪',busy,()=>yl(1));mk(x+3,'十連抽',busy,()=>yl(10))}}
 // 十連抽結果（本版自訂）：播一次招賢特效後，一次列出 10 位結果
-function rcTen(list,k){const RC=['#9a9a9a','#2a9a3c','#2a6ad8','#9a2ad0'],go=()=>{const ov=document.createElement('div');ov.id='rcten';ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center';
- ov.innerHTML=`<div style="background:linear-gradient(#3b2414,#1e120a);border:3px solid #d9a85a;border-radius:12px;padding:14px 18px 16px;box-shadow:0 0 24px #000;max-width:94vw"><div style="text-align:center;margin-bottom:10px">${gtImg(TIERS[k].n+'・十連結果',300,null,30)}</div><div style="display:grid;grid-template-columns:repeat(5,104px);gap:10px 8px">${list.map(x=>{const H=HM[x.id];return`<div style="text-align:center"><div style="width:86px;height:86px;margin:0 auto;border:3px solid ${RC[H.r||0]};border-radius:8px;overflow:hidden;position:relative;${icnStyle(x.id,86)}">${x.nw?'<span style="position:absolute;top:0;left:0;background:#d23;color:#fff;font:700 14px sans-serif;padding:1px 5px;border-bottom-right-radius:6px">新</span>':''}</div><div style="font:700 15px ${FBA};color:${RC[H.r||0]};text-shadow:0 0 2px #000,0 0 2px #000;margin-top:3px;white-space:nowrap">${H.n}</div><div style="font:600 13px ${FBA};color:#ffe9a8">${x.nw?'新弟子':`魂魄×${x.n}`}</div></div>`}).join('')}</div><div style="text-align:center;margin-top:12px"><button style="position:relative;width:186px;height:62px;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',62)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('確定',300,null,26)}</span></button></div></div>`;
+function rcTen(list,k){const RC=['#9a9a9a','#2a9a3c','#2a6ad8','#9a2ad0'],TN=typeof k==='string'?k:TIERS[k].n,go=()=>{const ov=document.createElement('div');ov.id='rcten';ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center';
+ ov.innerHTML=`<div style="background:linear-gradient(#3b2414,#1e120a);border:3px solid #d9a85a;border-radius:12px;padding:14px 18px 16px;box-shadow:0 0 24px #000;max-width:94vw"><div style="text-align:center;margin-bottom:10px">${gtImg(TN+'・十連結果',300,null,30)}</div><div style="display:grid;grid-template-columns:repeat(5,104px);gap:10px 8px">${list.map(x=>{const H=HM[x.id];return`<div style="text-align:center"><div style="width:86px;height:86px;margin:0 auto;border:3px solid ${RC[H.r||0]};border-radius:8px;overflow:hidden;position:relative;${icnStyle(x.id,86)}">${x.nw?'<span style="position:absolute;top:0;left:0;background:#d23;color:#fff;font:700 14px sans-serif;padding:1px 5px;border-bottom-right-radius:6px">新</span>':''}</div><div style="font:700 15px ${FBA};color:${RC[H.r||0]};text-shadow:0 0 2px #000,0 0 2px #000;margin-top:3px;white-space:nowrap">${H.n}</div><div style="font:600 13px ${FBA};color:#ffe9a8">${x.nw?'新弟子':`魂魄×${x.n}`}</div></div>`}).join('')}</div><div style="text-align:center;margin-top:12px"><button style="position:relative;width:186px;height:62px;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',62)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('確定',300,null,26)}</span></button></div></div>`;
  document.body.appendChild(ov);ov.querySelector('button').onclick=()=>{ov.remove();render()}};
  if(!QY){qyLoad().then(()=>rcTen(list,k));return}document.querySelectorAll('.rceff,#rcov,#rcten').forEach(e=>e.remove());rcEffect(ov=>{ov.querySelectorAll('.scli>*').forEach(e=>e.style.visibility='hidden');document.querySelectorAll('.rceff').forEach(e=>e.remove());go()})}
 function migrate(){
