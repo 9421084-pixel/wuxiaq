@@ -5636,7 +5636,10 @@ function jxAfter(){const old=document.querySelector('#app .jz');if(!old||!QY)ret
    else if(!f.ok&&f.cd){qshow(R,'txtTime1',0);qshow(R,'txtLimit1',0);cd.dataset.cd=f.cd;cd.dataset.cdt='後可招募'}else{qshow(R,'txtCd1',0);qtx(R,'txtLimit1',`${5-used}/5`)}}
   else{if(f.ok){qshow(R,'txtCd'+i,0);qtx(R,'txtLimit'+i,'1')}else{qshow(R,'txtTime'+i,0);qshow(R,'txtLimit'+i,0);if(f.cd){cd.dataset.cd=f.cd;cd.dataset.cdt='後可招募'}}}
   const tk=!f.ok&&(S.items.ID069||0)>=XUNN[k];qtx(R,'txtCredit'+i,f.ok?'免費':tk?`尋俠令${XUNN[k]}`:T.cost);
-  const b=qn(R,'btnPick'+i);b.disabled=busy||(!f.ok&&!tk&&!has('gold',T.cost));b.onclick=()=>recruit(k,1)});
+  const b=qn(R,'btnPick'+i);b.disabled=busy||(!f.ok&&!tk&&!has('gold',T.cost));b.onclick=()=>recruit(k,1);
+  /* 十連抽按鈕（本版自訂，使用者指定）：原本的尋訪鈕（含字）縮小靠左，右邊放十連 */{const bx=qAbs(b,R);b.style.transformOrigin='left center';b.style.transform='translateX(-45px) scale(.75)';{const lb=R.querySelectorAll('[data-im="art_font_btn_zhaomu"]')[k];if(lb){lb.style.left=(bx.l-45+70-26)+'px';lb.style.transformOrigin='left center';lb.style.transform='scale(.82)';lb.style.top=(parseFloat(lb.style.top)+3)+'px'}}const tk10=(S.items.ID069||0)>=XUNN[k]*10,c10=T.cost*10;
+   const tb=qAdd(R,`<button style="position:relative;width:100%;height:100%;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',48)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('十連抽',300,null,22)}</span></button>`,{l:bx.l+99,t:bx.t+7,w:132,h:48});tb.style.pointerEvents='auto';const tbb=tb.querySelector('button');tbb.disabled=busy;
+   tbb.onclick=async()=>{if(busy)return;if(!tk10&&!has('gold',c10)){toast(`十連抽需要元寶 ${c10}（或尋俠令 ${XUNN[k]*10}）`);return}if(!(await askYes(`${T.n}十連抽，消耗${tk10?`尋俠令×${XUNN[k]*10}`:`元寶 ${c10}`}，確定嗎？`,'十連抽')))return;recruit(k,10)}}});
  // 尋俠令數量、抽弟子送魂魄名單（消費活動期間）
  {const ev=[1,2].map(k=>xfSoulPool(k));let t=`尋俠令：${S.items.ID069||0}`;if(ev[0]&&ev[1])t+=`　｜　抽弟子送魂魄（折扣季・甲級機率提高）：百里送 ${ev[0].map(x=>HM[x[0]].n+`(${x[1]}～${x[2]})`).join('、')}；萬里送 ${ev[1].map(x=>HM[x[0]].n+`(${x[1]}～${x[2]})`).join('、')}`;
   qAdd(R,`<span class="nobm" style="font:700 15px ${FBA};color:#fff3c0;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;background:rgba(0,0,0,.7);padding:2px 10px;border-radius:10px">${t}</span>`,{l:20,t:468,w:920,h:24}).style.zIndex=50}
@@ -8226,17 +8229,22 @@ function playRecruit(list,tier){if(!list.length)return;document.querySelectorAll
 // 原作 market.pickHero pickItemNum：尋俠令可代替元寶完成尋俠（十里 1、百里 10、萬里 30 個），用尋俠令不增加聚魂值
 const XUNN=[1,10,30];
 function recruit(k,times){const T=TIERS[k];
- let paid=false,tok=false;const SS=!!(k>=1&&ssP()),FTF=typeof ftOn==='function'&&ftOn()&&FTS[S.ft]&&FTS[S.ft].t===14&&k===2&&!S.ftg;if(FTF){}else if(freeLeft(k).ok)useFree(k);else if((S.items.ID069||0)>=XUNN[k]){S.items.ID069-=XUNN[k];tok=true}else{if(!has(T.cur,T.cost))return;vipPay(T.cost);paid=true}
- S.fp=S.fp||{};let g0=null;if(paid){if(!SS)S.jh=(S.jh||0)+JHP[k];if(FIRSTG[k]!=null&&!S.fp[k]){g0=FIRSTG[k];S.fp[k]=1}}
+ let paid=false,tok=false;const SS=!!(k>=1&&ssP()),FTF=times===1&&typeof ftOn==='function'&&ftOn()&&FTS[S.ft]&&FTS[S.ft].t===14&&k===2&&!S.ftg;if(FTF){}else if(times>1){/* 十連抽（本版自訂，使用者指定）：不用免費次數；尋俠令夠 10 次份就用尋俠令，否則花元寶 10 倍 */if((S.items.ID069||0)>=XUNN[k]*times){S.items.ID069-=XUNN[k]*times;tok=true}else{if(!has(T.cur,T.cost*times))return;vipPay(T.cost*times);paid=true}}else if(freeLeft(k).ok)useFree(k);else if((S.items.ID069||0)>=XUNN[k]){S.items.ID069-=XUNN[k];tok=true}else{if(!has(T.cur,T.cost))return;vipPay(T.cost);paid=true}
+ S.fp=S.fp||{};let g0=null;if(paid){if(!SS)S.jh=(S.jh||0)+JHP[k]*times;if(FIRSTG[k]!=null&&!S.fp[k]){g0=FIRSTG[k];S.fp[k]=1}}
  // 原作新手教學：小師妹帶去聚賢莊招募的那一次必得甲級弟子
- let ftp=null;if(typeof ftOn==='function'&&ftOn()&&FTS[S.ft]&&FTS[S.ft].t===14&&k===2&&!S.ftg){ftp=['HA101','HA102','HA103'].filter(i=>HM[i]);S.ftg=1;window.FTG_T=Date.now()}// 新手首抽：只從快活侯、鳩智慧、任教主三位裡抽（依玩家記憶的原版）
- const res=[];S.pity=S.pity||[0,0,0];for(let q=0;q<times;q++){const[pg,pn]=PITY[k];let h;if(ftp&&ftp.length&&q===0)h=HM[ftp[Math.floor(Math.random()*ftp.length)]];else if(g0!=null)h=wpick(g0,g0);else if(S.pity[k]+1>=pn)h=wpick(pg,T.hi);else if(SS&&Math.random()<.25)h=wpick(3,3);else h=wpick(T.lo,T.hi);
+ let ftp=null;if(FTF&&typeof ftOn==='function'&&ftOn()&&FTS[S.ft]&&FTS[S.ft].t===14&&k===2&&!S.ftg){ftp=['HA101','HA102','HA103'].filter(i=>HM[i]);S.ftg=1;window.FTG_T=Date.now()}// 新手首抽：只從快活侯、鳩智慧、任教主三位裡抽（依玩家記憶的原版）
+ const res=[];S.pity=S.pity||[0,0,0];for(let q=0;q<times;q++){const[pg,pn]=PITY[k];let h;if(ftp&&ftp.length&&q===0)h=HM[ftp[Math.floor(Math.random()*ftp.length)]];else if(g0!=null&&q===0)h=wpick(g0,g0);else if(S.pity[k]+1>=pn)h=wpick(pg,T.hi);else if(SS&&Math.random()<.25)h=wpick(3,3);else h=wpick(T.lo,T.hi);
   if(h.r>=pg)S.pity[k]=0;else S.pity[k]++;
   if(!S.heroes[h.id]){S.heroes[h.id]={lv:1,exp:0,tp:0};res.push({id:h.id,nw:1})}
   else{const n=dupSouls(h.id);S.souls[h.id]=(S.souls[h.id]||0)+n;res.push({id:h.id,n})}}// 已擁有：轉為魂魄，數量照原作 heroes.returnSouls
  // 抽弟子送魂魄（原廠活動一覽：活動期間每次百里／萬里尋俠額外得到名單中一位弟子的魂魄）
  {const ev=xfSoulPool(k);if(ev){const out=[];for(let q=0;q<times;q++){const[id,a,b2]=ev[Math.floor(Math.random()*ev.length)],n=a+Math.floor(Math.random()*(b2-a+1));S.souls[id]=(S.souls[id]||0)+n;out.push(`${HM[id].n}魂魄×${n}`)}setTimeout(()=>toast('抽弟子送魂魄：'+out.join('、')),2600)}}
- last={rec:res.sort((a,b)=>(b.nw||0)-(a.nw||0)||HM[b.id].r-HM[a.id].r)};save();render();playRecruit(res,k)}
+ last={rec:res.sort((a,b)=>(b.nw||0)-(a.nw||0)||HM[b.id].r-HM[a.id].r)};save();render();if(times>1)rcTen(res,k);else playRecruit(res,k)}
+// 十連抽結果（本版自訂）：播一次招賢特效後，一次列出 10 位結果
+function rcTen(list,k){const RC=['#9a9a9a','#2a9a3c','#2a6ad8','#9a2ad0'],go=()=>{const ov=document.createElement('div');ov.id='rcten';ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center';
+ ov.innerHTML=`<div style="background:linear-gradient(#3b2414,#1e120a);border:3px solid #d9a85a;border-radius:12px;padding:14px 18px 16px;box-shadow:0 0 24px #000;max-width:94vw"><div style="text-align:center;margin-bottom:10px">${gtImg(TIERS[k].n+'・十連結果',300,null,30)}</div><div style="display:grid;grid-template-columns:repeat(5,104px);gap:10px 8px">${list.map(x=>{const H=HM[x.id];return`<div style="text-align:center"><div style="width:86px;height:86px;margin:0 auto;border:3px solid ${RC[H.r||0]};border-radius:8px;overflow:hidden;position:relative;${icnStyle(x.id,86)}">${x.nw?'<span style="position:absolute;top:0;left:0;background:#d23;color:#fff;font:700 14px sans-serif;padding:1px 5px;border-bottom-right-radius:6px">新</span>':''}</div><div style="font:700 15px ${FBA};color:${RC[H.r||0]};text-shadow:0 0 2px #000,0 0 2px #000;margin-top:3px;white-space:nowrap">${H.n}</div><div style="font:600 13px ${FBA};color:#ffe9a8">${x.nw?'新弟子':`魂魄×${x.n}`}</div></div>`}).join('')}</div><div style="text-align:center;margin-top:12px"><button style="position:relative;width:186px;height:62px;border:0;background:none;padding:0;cursor:pointer">${qaImg('btn_06_up',62)}<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${gtImg('確定',300,null,26)}</span></button></div></div>`;
+ document.body.appendChild(ov);ov.querySelector('button').onclick=()=>{ov.remove();render()}};
+ if(!QY){qyLoad().then(()=>rcTen(list,k));return}document.querySelectorAll('.rceff,#rcov,#rcten').forEach(e=>e.remove());rcEffect(ov=>{ov.querySelectorAll('.scli>*').forEach(e=>e.style.visibility='hidden');document.querySelectorAll('.rceff').forEach(e=>e.remove());go()})}
 function migrate(){
  if(S.v>=2)return;
  const N={v:2,sect:S.sect||'',silver:S.silver||1000,heroes:{},souls:{},team:[],frag:S.frag||{},own:S.own||{},prog:[0,0,0],cur:{d:0,i:0},seen:{}};
