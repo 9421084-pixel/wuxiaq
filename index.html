@@ -3270,16 +3270,16 @@ function reward(d,i,first){
 // 原作戰鬥報告（UI_buzhen/a_fight_baogao_ui＋a_fight_baogao_node）：完勝／大勝／險勝／敗北、戰鬥回合、評價星數、銀兩、出戰弟子經驗與等級、首次三星獎勵翻倍、重播／繼續
 /* 本版自訂：自動推關。勝利後自動關掉戰報（掉落改用提示顯示）、前進到下一關再出戰；戰敗、體力不足、今日次數用完、已打到最後一關、離開關卡畫面都會自動停止。畫面上方有「點此停止」 */
 let AUTOF=false;
-const AUTOC=(()=>{const d={star3:0,eat:0,chap:0,fast:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('xzm_auto')||'{}'))}catch(e){return d}})();
+const AUTOC=(()=>{const d={star3:0,eat:0,lob:0,chap:0,fast:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('xzm_auto')||'{}'))}catch(e){return d}})();
 function autoSet(){const ov=document.createElement('div');ov.className='hiov auset';
- const rows=[['fast','跳過戰鬥動畫','直接顯示結果，推關快很多；關閉＝每場都播完整戰鬥'],['star3','三星才繼續','這一關沒拿到三星就停下來'],['eat','體力用完自動吃叫花雞','有叫花雞、今日未達上限才吃，吃不了就停下來'],['chap','打完章節就停','關閉＝直接接著打下一章']];
+ const rows=[['fast','跳過戰鬥動畫','只跳過打過的關卡，直接看結果；第一次打的關卡一定播完整戰鬥'],['star3','三星才繼續','這一關沒拿到三星就停下來'],['eat','體力用完自動吃補品','依序吃叫花雞（有每日上限）→ 鴛鴦五珍燴 +30 → 御用佛跳牆 +50，吃不了就停下來'],['lob','也吃皇宴雲龍蝦（+100）','最貴重的補品，預設不吃；要先開上面的自動吃補品'],['chap','打完章節就停','關閉＝直接接著打下一章']];
  const draw=()=>{ov.innerHTML=`<div class="hibox sm"><div class="hin">自動推關設定</div><img class="hijs" src="a/ui/hi/fix_bg_tip_jinshutiao.png" alt=""><div class="hset">${rows.map(([k,n,t])=>`<div class="aurow nobm${AUTOC[k]?' on':''}" data-k="${k}" role="switch" aria-checked="${AUTOC[k]?'true':'false'}"><div class="t"><b>${n}</b><small>${t}</small></div><span class="ausw"></span></div>`).join('')}</div><div class="aubar"><button class="aubtn${AUTOF?' stop':''}" data-go="1" type="button">${AUTOF?'停止推關':'開始推關'}</button><button class="aubtn sec" data-hiclose="1" type="button">關閉</button></div></div>`;
   ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;AUTOC[k]=AUTOC[k]?0:1;try{localStorage.setItem('xzm_auto',JSON.stringify(AUTOC))}catch(e){}draw()});
   ov.querySelector('[data-hiclose]').onclick=()=>ov.remove();ov.querySelector('[data-go]').onclick=()=>{ov.remove();autoToggle()}};
  ov.onclick=e=>{if(e.target===ov)ov.remove()};draw();document.body.appendChild(ov)}
 function autoBadge(){let e=document.getElementById('autob');if(!AUTOF){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='autob';e.type='button';e.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9998;padding:6px 16px;border:2px solid #d9b45a;border-radius:18px;background:#8a2012;color:#fff;font:900 15px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)';e.onclick=()=>autoStop('已停止自動推關');document.body.appendChild(e)}e.textContent='自動推關中・點此停止'}
 function autoStop(m){if(AUTOF){AUTOF=false;autoBadge();if(m)toast(m);try{if(!busy&&tab===0&&!MAPV)render()}catch(e){}autoSummary(m)}}
-let AUTOW=0,AUTOS=0,AUTOR=null;
+let AUTOW=0,AUTOS=0,AUTOR=null,AUTOSK=false;
 /* 結束摘要：記錄這一輪自動推關打了幾場、拿了什麼，停下來時顯示 */
 function autoTally(R0,done){if(!AUTOR)return;AUTOR.w++;if(R0){AUTOR.coin+=R0.coin||0;AUTOR.swg+=R0.swg||0;AUTOR.wei+=R0.wei||0}const m=/獲得：([^。]*)/.exec(done||'');if(m)for(const n of m[1].split('、')){const k=n.trim();if(k)AUTOR.it[k]=(AUTOR.it[k]||0)+1}}
 function autoSummary(why){const r=AUTOR;AUTOR=null;if(!r||!r.w)return;const nm=p=>{const x=p&&LIST[p.d]&&LIST[p.d][p.i];return x?CP.lv[x.li].n:''},cur=S.cur,
@@ -3288,15 +3288,18 @@ function autoSummary(why){const r=AUTOR;AUTOR=null;if(!r||!r.w)return;const nm=p
  ov.innerHTML=`<div class="hibox sm"><div class="hin">自動推關結果</div><div class="ausm nobm"><p class="aur">${why||'自動推關已停止'}</p><p>勝利 <b>${r.w}</b> 場，花了 ${sec>=60?Math.floor(sec/60)+' 分 ':''}${sec%60} 秒</p><p>關卡：${nm(r.from)} → ${nm(cur)}</p><p>銀兩 <b>+${r.coin}</b>　聲望 <b>+${r.swg}</b>　門派威望 <b>+${r.wei}</b></p>${r.eat?`<p>吃了 ${r.eat} 個補品恢復體力</p>`:''}<p>${items.length?'獲得：'+shown:'沒有掉落道具'}</p></div><div class="aubar"><button class="aubtn" data-hiclose="1" type="button">確定</button></div></div>`;
  ov.querySelector('[data-hiclose]').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
  /* 門派升級等視窗還開著就先等它關掉（最多等約 1 分鐘），摘要才不會疊在上面 */let w=0;const put=()=>{if((LVQ||busy||document.querySelector('.qypop'))&&++w<100){setTimeout(put,600);return}if(!AUTOF)document.body.appendChild(ov)};setTimeout(put,700)}
+/* 體力用完時依序補充：叫花雞（有每日上限）→ 鴛鴦五珍燴 +30 → 御用佛跳牆 +50 →（設定開啟才吃）皇宴雲龍蝦 +100；吃到了回傳 true */
+function autoEat(){const c=cfTick(),used=c.eatT&&c.eatT.d===CFD()?c.eatT.n:0;if(S.items.ID005>0&&used<vipRow()[3])return cfEat('tl');
+ for(const t of ['ID018','ID810'].concat(AUTOC.lob?['ID911']:[]))if(S.items[t]>0){foodEat(t);return true}return false}
 function autoNext(){if(!AUTOF)return;const blk=document.querySelector('.qypop,.hiov');if(busy||blk){/* 門派升級的恭喜視窗：停留約 2 秒後自動按確定（其他視窗不動，等你處理） */if(!busy){const b=document.querySelector('.qypop [data-n="btnShow"]');if(b&&++AUTOW>=3){AUTOW=0;b.click()}
    /* 有其他視窗擋住超過約 16 秒（不是設定視窗）：提示並停止，不要無聲卡住 */if(!b&&!document.querySelector('.auset')&&++AUTOS>=20){AUTOS=0;autoStop('有視窗擋住了，自動推關已停止；處理完再按一次「自動推關」');return}}setTimeout(autoNext,800);return}AUTOW=0;AUTOS=0;
  if(tab!==0||MAPV){autoStop('已離開關卡畫面，自動推關停止');return}
  const{d,i}=S.cur;if(!LIST[d][i]||!playable(d,i)){autoStop('已打到目前可挑戰的最後一關，自動推關停止');return}
  if(!S.team.length){autoStop('請先到佈陣安排出戰弟子');return}
  if(lcLeft(d,i)<=0){autoStop('這一關今日次數用完，自動推關停止');return}
- if(cfTick().tl<1){if(AUTOC.eat&&cfEat('tl')){if(AUTOR)AUTOR.eat++}else{autoStop('體力不足，自動推關停止');return}}
+ if(cfTick().tl<1){if(AUTOC.eat&&autoEat()){if(AUTOR)AUTOR.eat++}else{autoStop(AUTOC.eat?'體力不足，也沒有可吃的補品，自動推關停止':'體力不足，自動推關停止');return}}
  fight()}
-function autoAdv(d,i){if(!AUTOF)return;if(AUTOC.chap&&LIST[d][i+1]&&LIST[d][i+1].c!==LIST[d][i].c){autoStop('本章已推完，自動推關停止');return}const c=S.cur;if(c.d===d&&c.i===i&&LIST[d][i+1]&&playable(d,i+1))S.cur={d,i:i+1};setTimeout(autoNext,AUTOC.fast?400:900)}
+function autoAdv(d,i){if(!AUTOF)return;if(AUTOC.chap&&LIST[d][i+1]&&LIST[d][i+1].c!==LIST[d][i].c){autoStop('本章已推完，自動推關停止');return}const c=S.cur;if(c.d===d&&c.i===i&&LIST[d][i+1]&&playable(d,i+1))S.cur={d,i:i+1};setTimeout(autoNext,AUTOSK?400:900)}
 function autoToggle(){if(AUTOF){autoStop('已停止自動推關');return}if(busy)return;AUTOF=true;AUTOS=0;AUTOR={w:0,coin:0,swg:0,wei:0,it:{},eat:0,t0:Date.now(),from:{d:S.cur.d,i:S.cur.i}};autoBadge();toast('自動推關：開始');autoNext()}
 function fightReport(b,rr,R0,f3,d,i,op){if(!QY){qyLoad().then(()=>fightReport(b,rr,R0,f3,d,i,op));return}const win=b.win,bg=op?op.bg:CP.ch[LIST[d][i].c].bg;
  qyPop('fbg',(R,close)=>{{const g=document.createElement('div');g.className='qa';g.style.cssText=`left:0;top:74px;width:960px;height:566px;background:url(a/bg/${bg}.jpg) center 70%/cover`;R.insertBefore(g,R.firstChild)}
@@ -3312,7 +3315,7 @@ function fightReport(b,rr,R0,f3,d,i,op){if(!QY){qyLoad().then(()=>fightReport(b,
    qtx(nd,'txtHeroName',H.n);{const t=qn(nd,'txtHeroName');if(t){t.classList.add('nobm');Object.assign(t.style,{color:['#6a5a48','#2a8a30','#4a86d4','#b04ee0'][H.r||0],fontFamily:FB,fontWeight:'900',fontSize:'20px',textShadow:'0 0 2px #000'})}}
    qtx(nd,'txtHeroExp','+'+g);{const t=qn(nd,'txtHeroExp');if(t)t.style.color='#5fe07a'}qtx(nd,'txtHeroLevel',o?o.lv:lv0);qshow(nd,'mcHeroLevelUp',!!o&&o.lv>lv0);qhide(nd,'txtHeroLevelFull')}
   const back=()=>{close();const au=AUTOF&&!op&&win,dm=au&&last&&last.done&&/獲得/.test(last.done)?last.done.replace(/^勝利！/,''):'';if(au)autoTally(R0,last&&last.done);const fin=()=>{LVHOLD=0;if(!op&&!busy){last=null;EVB=null;tab=0;MAPV=false;render()}setTimeout(lvupFlush,50);if(au)autoAdv(d,i);if(dm)toast(dm)};if(!op&&win&&R0&&R0.dr&&R0.dr.length&&!R0.drShown&&!au){R0.drShown=1;drShow(R0.dr,fin)}else fin()};FTRS=1;qn(R,'btnClose').onclick=back;qn(R,'btnContinue').onclick=back;
-  if(AUTOF&&!op){if(win&&!(AUTOC.star3&&(!rr||rr.n<3)))setTimeout(()=>{if(AUTOF&&document.body.contains(R))back()},AUTOC.fast?500:1400);else if(win){S.cur={d,i};autoStop('這一關沒拿到三星，自動推關停止')}else autoStop('戰敗了，自動推關停止')}
+  if(AUTOF&&!op){if(win&&!(AUTOC.star3&&(!rr||rr.n<3)))setTimeout(()=>{if(AUTOF&&document.body.contains(R))back()},AUTOSK?500:1400);else if(win){S.cur={d,i};autoStop('這一關沒拿到三星，自動推關停止')}else autoStop('戰敗了，自動推關停止')}
   qn(R,'btnReplay').onclick=()=>{close();if(busy)return;if(op){op.replay();return}const L0=last;busy=true;SKIP=false;last={b,li:LIST[d][i].li,d,i};render();playBattle(b,()=>{endGuard();busy=false;last=L0;render();fightReport(b,rr,R0,f3,d,i)})};
   qn(R,'btnUpgrade').onclick=()=>{close();tab=1;render()}})}
 function fight(){
@@ -3321,7 +3324,7 @@ function fight(){
  if(lcLeft(S.cur.d,S.cur.i)<=0){lcReset(S.cur.d,S.cur.i);return}
  {const c=cfTick();if(c.tl<1){tiliLow();return}c.tl--}
  LVHOLD=1;
- const {d,i}=S.cur,li=LIST[d][i].li;SKIP=!!(AUTOF&&AUTOC.fast);EVB=null;
+ const {d,i}=S.cur,li=LIST[d][i].li;/* 自動推關跳過動畫：只跳過「打過的關卡」，第一次打的關卡一定播完整戰鬥 */SKIP=AUTOSK=!!(AUTOF&&AUTOC.fast&&(d===0?i!==S.prog[d]:lvDone(d,i)));EVB=null;
  busy=true;const b=sim(li);last={b,li,d,i};blog(`開打 ${CP.lv[li].n}（${d}-${i}）共${b.steps.length}步`);render();{const c=document.getElementById('cv');if(c)c.scrollIntoView({block:'center'})}
  playBattle(b,()=>{endGuard();blog('戰鬥結束 '+(b.win?'勝':'敗'));if(b.win)lcUse(d,i,1);const first=d===0?i===S.prog[d]:!lvDone(d,i),z=LIST[d][i],nx=LIST[d][i+1],chn=z.c,stl=CP.ch[chn].st||[];
   const go=()=>{busy=false;
@@ -6995,6 +6998,8 @@ function incPop(){if(!(S.items.INC001>0))return;const src=S.eq.filter(x=>INCS.in
    S.items.INC001--;if(S.items.INC001<=0)delete S.items.INC001;S.eq=S.eq.filter(y=>y.u!==x.u);const y=eqRoll({u:S.uid=(S.uid||1)+1,t:b.t,lv:x.lv});if(x.tp)y.tp=x.tp;S.eq.push(y);save();toast(`合成成功：${IM.eq[b.t][0]}`);render()})})}
 const VIPEXP={ID1267:400,ID1268:1500};
 const FOODX={ID018:['tl',30],ID019:['yq',30],ID810:['tl',50],ID811:['yq',50],ID911:['tl',100],ID912:['yq',100]};
+/* 鴛鴦五珍燴、葉筍櫻桃湯、御用佛跳牆、皇家獅子頭、皇宴雲龍蝦、宮廷玉液酒：照道具說明恢復體力／元氣；本版不計入叫化雞／元氣丹的每日次數 */
+function foodEat(t){const c=cfTick(),[k,v]=FOODX[t];S.items[t]--;if(S.items[t]<=0)delete S.items[t];c[k]+=v;save();sfx(k==='tl'?'eatchicken':'yuanqidan');toast(`使用成功，${k==='tl'?'體力':'元氣'} +${v}`)}
 // 召喚符（原作 composeToTid／composeNumRequired）：道具說明「集齊N個碎片可召喚…○○」，集滿數量即可合成該裝備
 let EQNM=null;function fuCmp(t){const I=IM.it[t];if(!I||(typeof SMCMP!=='undefined'&&SMCMP[t]))return null;const m=/集齊(\d+)個(?:碎片)?可(?:召喚|合成)(?:神甲裝備|宗甲裝備|飾品|武器|防具|服飾|鞋子|頭冠|頭飾|裝備)?(.+)$/.exec(I[3]||'');if(!m)return null;if(!EQNM){EQNM={};for(const k in IM.eq)if(!(IM.eq[k][0] in EQNM))EQNM[IM.eq[k][0]]=k}const e=EQNM[m[2]];return e?{e,n:+m[1]}:null}
 function useBtn(t){if(fuCmp(t)||(typeof SMCMP!=='undefined'&&SMCMP[t]))return bbtn('use',`data-useit="${t}"`);/* 霸皇符也要有使用（合成）按鈕 */if(VIPEXP[t])return bbtn('use',`data-useit="${t}"`);if(IM.drp&&IM.drp[t]&&!BOXK[t])return bbtn('use',`data-useit="${t}"`);if(t==='ID005'||t==='ID006'||FOODX[t])return bbtn('use',`data-useit="${t}"`);if(BOXK[t])return bbtn('use',`data-open="${t}"`,!(S.items[BOXK[t]]>0));
@@ -7003,7 +7008,7 @@ function useBtn(t){if(fuCmp(t)||(typeof SMCMP!=='undefined'&&SMCMP[t]))return bb
  if(t==='INC001'||t==='ID101'||t==='ID102'||t==='ID008'||t==='ID007'||t==='IB499'||CRSW[t])return bbtn('use',`data-useit="${t}"`);if(t==='ID022')return bbtn('use',`data-useit="${t}"`);if(t==='ID021')return'<small class="mut">在鏢場鼓舞時使用</small>';if(t==='ID017'||t==='ID254')return'<small class="mut">在弟子修煉刷新時使用</small>';if(/^ID21[5-8]$/.test(t))return'<small class="mut">在裝備打造「進階」使用</small>';if(typeof BGIT!=='undefined'&&BGIT.includes(t))return'<small class="mut">在弟子詳情「閉關」使用</small>';if(t==='ID009')return'<small class="mut">高人指點結束時使用</small>';if(t==='ID004'||t==='ID081')return'<small class="mut">在弟子「經脈」使用</small>';if(t==='ID020'||t==='ID083')return'<small class="mut">在佈陣「小夥伴」使用</small>';return''}
 function useItem(t){if(!(S.items[t]>0))return;{const F=fuCmp(t);if(F){if(S.items[t]<F.n){toast(`${IM.it[t][0]}不足 ${F.n} 個，無法合成`);return}S.items[t]-=F.n;if(S.items[t]<=0)delete S.items[t];const o=[];addEq(F.e,o);save();render();accTip(F.e,S.eq[S.eq.length-1]);return}}if(typeof SMCMP!=='undefined'&&SMCMP[t]){if(S.items[t]<50){toast(`${IM.it[t][0]}不足 50 個，無法合成`);return}S.items[t]-=50;if(S.items[t]<=0)delete S.items[t];const o=[];addEq(SMCMP[t],o);save();toast('合成成功：'+o.join('、'));render();return}if(TEBOX.includes(t)){teBoxOpen(t);return}if(XVBOX[t]){XVBOX[t](t);return}if(D.xv&&Object.values(D.xv.store).some(v=>v[0]===t)){xvExchange(t);return}if(D.chi&&D.chi[t]){if(cf().lv<16){toast('門派等級16級開放稱號');return}const tb=D.chi[t][0],c=D.chh[tb],x=rwS().ch[tb]||{lv:0,exp:0};if(c&&x.lv>=c[4].length){toast('該稱號已達滿級！');return}let need=0;if(c){for(let i=x.lv;i<c[4].length;i++)need+=c[4][i];need=Math.max(1,Math.ceil((need-x.exp)/D.chi[t][1]))}const mx=Math.min(S.items[t],need,200);if(mx<=1){chUse(t,1);return}CHQT=t;CHQ=0;qyLoad().then(()=>{bagQty(t,mx,()=>{CHQ++});setTimeout(()=>{const ov=[...document.querySelectorAll('.qypop')].pop();if(ov){qtx(ov,'str_use_try_not_conflict','使用');qtx(ov,'str_select_num_try_not_conflict',`請選擇您要使用${IM.it[t][0]}的個數`)}},0)});return}if(t==='IB1547'){if(!ssUnlock()){toast('掌門16級開放魂石');return}qyLoad().then(ssBox);return}
  // 掌門貼（原作 ID007：恢復 5 次論劍挑戰機會；次數已滿時不能用。每天最多 10 次，照原作 LunJianUtil.getZhangmenTieLimit）
- if(t==='ID007'){const l=ljS();l.zml=l.zml&&l.zml.d===DAY()?l.zml:{d:DAY(),n:0};if(l.used<=0){toast('論劍挑戰次數已滿！');return}if(l.zml.n>=10){toast('今天的掌門貼使用次數已達上限（每天 10 次）');return}S.items[t]--;l.zml.n++;const g=Math.min(5,l.used);l.used-=g;BMSG=`使用掌門貼：論劍挑戰次數 +${g}（今日剩餘 ${ljMaxN()-l.used} 次）`;save();render();return}if(VIPEXP[t]){S.items[t]--;vipAdd(VIPEXP[t]);BMSG=`使用${IM.it[t][0]}：VIP 經驗 +${VIPEXP[t]}（目前 VIP ${vipLv()}）`;save();render();return}if(IM.drp&&IM.drp[t]&&!BOXK[t]){openPack(t);return}if(t==='ID005'||t==='ID006'){cfEat(t==='ID005'?'tl':'yq');render();return}if(FOODX[t]){/* 鴛鴦五珍燴、葉筍櫻桃湯、御用佛跳牆、皇家獅子頭、皇宴雲龍蝦、宮廷玉液酒：照道具說明恢復體力／元氣；本版不計入叫化雞／元氣丹的每日次數 */const c=cfTick(),[k,v]=FOODX[t];S.items[t]--;if(S.items[t]<=0)delete S.items[t];c[k]+=v;save();sfx(k==='tl'?'eatchicken':'yuanqidan');toast(`使用成功，${k==='tl'?'體力':'元氣'} +${v}`);render();return}
+ if(t==='ID007'){const l=ljS();l.zml=l.zml&&l.zml.d===DAY()?l.zml:{d:DAY(),n:0};if(l.used<=0){toast('論劍挑戰次數已滿！');return}if(l.zml.n>=10){toast('今天的掌門貼使用次數已達上限（每天 10 次）');return}S.items[t]--;l.zml.n++;const g=Math.min(5,l.used);l.used-=g;BMSG=`使用掌門貼：論劍挑戰次數 +${g}（今日剩餘 ${ljMaxN()-l.used} 次）`;save();render();return}if(VIPEXP[t]){S.items[t]--;vipAdd(VIPEXP[t]);BMSG=`使用${IM.it[t][0]}：VIP 經驗 +${VIPEXP[t]}（目前 VIP ${vipLv()}）`;save();render();return}if(IM.drp&&IM.drp[t]&&!BOXK[t]){openPack(t);return}if(t==='ID005'||t==='ID006'){cfEat(t==='ID005'?'tl':'yq');render();return}if(FOODX[t]){foodEat(t);render();return}
  if(EXPI[t]){const sel=document.getElementById('us_'+t),id=sel&&sel.value,o=S.heroes[id];if(!o)return;S.items[t]--;o.exp=(o.exp||0)+EXPI[t];const l0=o.lv;while(o.lv<hCap()&&o.exp>=need(o.lv)){o.exp-=need(o.lv);o.lv++}BMSG=`${HM[id].n} 獲得 ${EXPI[t]} 經驗${o.lv>l0?`，升到 Lv.${o.lv}`:''}`}
  else if(XLUSE[t]){const sel=document.getElementById('us_'+t),id=sel&&sel.value;if(!xlUse(id,t))return;BMSG=`${HM[id].n} 使用 ${IM.it[t][0]}：${IM.it[t][3]}`}
  else if(t==='IB499'){S.items[t]--;const L=IM.ib499,tot=L.reduce((a,x)=>a+x[2],0);let q=Math.random()*tot,g=L[0];for(const x of L){q-=x[2];if(q<0){g=x;break}}if(g[0]==='IM004'){S.sw=(S.sw||0)+g[1];BMSG=`開啟神煉寶箱：聲望 +${g[1]}`}else{S.items[g[0]]=(S.items[g[0]]||0)+g[1];BMSG=`開啟神煉寶箱：${IM.it[g[0]][0]} ×${g[1]}`}}
