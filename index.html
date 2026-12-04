@@ -2263,7 +2263,7 @@ function l36Html(t,g,sc=1){g=Math.max(0,Math.min(3,g||0));if(!L36)return esc(t);
 function hdBtns(id){if(!QY)return'';const aw=awOK(id)&&['xq','yf'].includes(DTAB);
  // 原版排列：魂石 → 巔峰屬性 → 弟子覺醒；按鈕字為白色一般字體（依使用者提供的原版截圖）
  return`${ssUnlock()?`<button class="dpk" data-dhs="${id}" aria-label="魂石">${qaImg('btn_biguan_z_up',50)}<span>魂石</span></button>`:''}<button class="dpk" data-dpeak="${id}" aria-label="巔峰屬性">${qaImg('btn_biguan_z_up',50)}<span>巔峰屬性</span></button>${DTAB==='xl'?`<button class="dpk" data-dtp="${id}" aria-label="修煉突破">${qaImg('btn_biguan_z_up',50)}<span>修煉突破</span></button>`:''}${aw?`<button class="dpk aw" data-dawk="${id}" aria-label="弟子覺醒">${qaImg('btn_juexing_up',50)}<span>弟子覺醒</span></button>`:''}`}
-function peakPop(id){const o=S.heroes[id];if(!o)return;const X=exAttr(id),s=hst(id),B=o.bg||{pv:0,pl:0};
+function peakPop(id){const o=S.heroes[id];if(!o)return;const X=exAttr(id),s=hstT(id),B=o.bg||{pv:0,pl:0};
  qyPop('bg_tt1',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;qtx(R,'str_special_att_title','巔峰屬性詳情');qtx(R,'txtQianli',`巔峰等級${B.pl||0}(剩餘未激活潛能值${B.pv||0})`);qtx(R,'str_qianli_des','巔峰等級每增加1級，弟子屬性增加1級');
   const sv=qn(R,'mcScroll');if(!sv)return;const box=qAdd(R,'',qBox(sv));box.style.overflowY='auto';box.style.pointerEvents='auto';
   const P=[['lianji','xixue'],['zhansha','podan'],['tuxi','hunhou'],['huti','poji'],['houjia','jianding'],['hard','random'],['skill_add_rate','skill_add_ap'],['absorb_add_rate','absorb_add_dp'],['absorb_del_rate','absorb_del_dp']];
@@ -3064,6 +3064,8 @@ const slotOf=id=>{tposFix();return S.tpos&&S.tpos[id]!=null?S.tpos[id]:-1},atSlo
 function myTeam(){tposFix();return S.team.filter(id=>S.heroes[id]).map(id=>myUnit(id,slotOf(id)))}
 // 依陣位計算陣法與簽到（江湖令）加成；替補在戰鬥中接替陣位時也用這個
 function unitFit(u){applyFm(u,S.cfm,S.fm&&S.fm[S.cfm]?S.fm[S.cfm].lv:1);const J=jhlBonus();if(u.row===0)u.hp+=J[0];else if(u.row===1)u.dp+=J[1];else u.mp=(u.mp||0)+J[2];return u}
+/* 已上陣弟子的顯示數值：套上目前陣法（陣首／陣中／陣尾）與俠侶加成，和戰鬥實際數值一致；未上陣就是弟子本身數值 */
+function hstT(id){try{if(S.team.includes(id)&&S.heroes[id]&&!INSP)return myUnit(id,slotOf(id))}catch(e){}return hst(id)}
 function myUnit(id,pos){const u={pos,name:HM[id].n,h:id,...hst(id),lvl:S.heroes[id].lv+(S.heroes[id].tp||0),me:1,side:0,row:pos==null?null:POSROW[pos],sid:HM[id].sid,art:QY?awArt(id):id,halo:QY?awHalo(id):''};return pos==null?u:unitFit(u)}
 function subUnits(){const L=subList();return Object.entries(L).map(([p,id])=>{const u=myUnit(id,null);u.bench=1;u.subp=+p;return u})}
 // 新版特殊天賦（原版 skillsex 表；數值換算到本版屬性規模的部分為本版自訂，見各行說明）
@@ -5755,7 +5757,7 @@ const BZSLOT={2:0,4:1,5:2,6:3,7:4,8:5,9:6},BZCH=['shou','zhong','zhong','zhong',
 let BZPK=null;
 // 原作 HeroInfoScene(deployView)：點已上陣弟子 → 查看／替換（佈陣畫面沒有下陣）
 /* 修正：佈陣裡看已上陣弟子時，屬性改顯示套上目前陣法（陣首／陣中／陣尾）後的數值；以前只顯示弟子本身數值，看起來像陣法沒作用（戰鬥一直有套用） */
-function bzHeroPop(id,i){const H=HM[id],o=S.heroes[id],u=(()=>{try{if(S.team.includes(id))return myUnit(id,slotOf(id))}catch(e){}return hst(id)})(),lv=o.lv+(o.tp||0);
+function bzHeroPop(id,i){const H=HM[id],o=S.heroes[id],u=hstT(id),lv=o.lv+(o.tp||0);
  // 原作 HeroInfoScene(deployView)：UI_hero/a_hero_yiyouxunxi_UI；左鍵「查看」、右鍵「換人」，中間鍵隱藏
  qyPop('hyy',(R,close)=>{{const e=qn(R,'txtName');if(e){e.classList.add('nobm');e.innerHTML=l36Html(H.n,H.r||0,.8)}}/* 原作 txtName：隸書點陣字、依品級上色、白色描邊（與其他畫面的弟子名相同） */
   ['A','B','C','D'].forEach((g,k)=>qshow(R,'mcGrade'+g,(H.r||0)===3-k));qtx(R,'txtItemType','弟子');qtx(R,'txtLevel',`${o.lv}級(+${o.tp||0})`);
@@ -6770,7 +6772,7 @@ function slotBtn(id,sl,ln,talent){const o=S.heroes[id],e=(o.e||{})[sl];let ic=''
  if(talent){const sid=HM[id].sid,k=sid&&D.sk[sid];ic=icn(sid&&IM.sk[sid]!=null?IM.sk[sid]:-1);tt=k?k.n:'無';return`<button class="ds" ${k&&QY?`data-tfup="${id}"`:''} title="天賦武學升級"><div class="dsi">${ic}<img class="tf" src="a/ui/hero/tianfu.png" alt="天賦"><span class="dsn">${tfLv(id)}</span></div><small>${esc(tt)}</small></button>`}
  if(sl.startsWith('wx')&&e&&IM.wx[e]){ic=icn(IM.wx[e][7]);tt=IM.wx[e][0];num=S.wx[e].lv}else if(e){const x=eqOf(e);if(x){ic=icn(IM.eq[x.t][8]);tt=IM.eq[x.t][0];num=x.lv}}
  return`<button class="ds${PICK&&PICK.id===id&&PICK.sl===sl?' on':''}" data-slot="${id}|${sl}"><div class="dsi${ic?'':' de'}">${ic||`<span class="dse">${esc(ln)}</span>`}${num!==''?`<span class="dsn">${num}</span>`:''}</div><small>${ic?esc(tt):'&nbsp;'}</small></button>`}
-function heroDetail(id){const H=HM[id],o=S.heroes[id],r=H.r||0,s=hst(id),tp=tpInfo(id),on=S.team.indexOf(id),sp=S.souls[id]||0;
+function heroDetail(id){const H=HM[id],o=S.heroes[id],r=H.r||0,s=hstT(id),tp=tpInfo(id),on=S.team.indexOf(id),sp=S.souls[id]||0;
  const ids=heroOrder(),ix=ids.indexOf(id),prv=ids[(ix-1+ids.length)%ids.length],nxt=ids[(ix+1)%ids.length];
  const tabs=[['xq','xq','詳情'],['yf','t_yf','緣分'],['jm','t_jm','經脈'],['xl','t_xl','修煉'],['nx','t_nx','內修'],['bg','t_bg','閉關']];
  let h=`<div class="dz"><div class="dtabs">${tabs.map(([k,img,t])=>{return`<button class="dt${DTAB===k?' on':''}" data-dtab="${k}"><img src="a/ui/hero/${img}.png${img==='t_nx'?'?v=2':''}" alt="${t}"></button>`}).join('')}<button class="dico" data-dhelp="1"><img src="a/ui/hero/help.png" alt="說明"></button><button class="dico" data-hsel="${id}"><img src="a/ui/hero/close.png" alt="關閉"></button></div>
@@ -7020,7 +7022,7 @@ function hdAfter(id){const R=document.getElementById('hdl');if(!R)return;const H
 // 原作：上排五格依序 兵器、頭飾、服飾、飾品、鞋子；下排第一格天賦（點開為武功詳情「升級」），其餘四格武學（已裝備點開為「更換／升級」，空格進武功列表）；
 //  主屬性高於基礎值顯示綠色、低於顯示紅色；命中等副屬性顯示 數值(+百分比)。
 const XQE=[['weapon','兵器'],['headdress','頭飾'],['dress','服飾'],['accessory','飾品'],['shoes','鞋子']];
-function xqAfter(id){const R=document.getElementById('hdl');if(!R)return;const H=HM[id],o=S.heroes[id],e=o.e||{},s=hst(id);
+function xqAfter(id){const R=document.getElementById('hdl');if(!R)return;const H=HM[id],o=S.heroes[id],e=o.e||{},s=hstT(id);
  R.querySelectorAll('[data-n^="characterLian"]').forEach(x=>x.style.display='none');
  XQE.forEach(([sl],i)=>{const n=i+1,x=e[sl]&&eqOf(e[sl]),ly=qn(R,'lyE'+n);qshow(R,'elvlBg'+n,!!x);qshow(R,'eLevel'+n,!!x);qtx(R,'eLevel'+n,x?x.lv:'');qtx(R,'eName'+n,x?IM.eq[x.t][0]:'');{const t=qn(R,'eName'+n);if(t&&x)t.style.color=GCOL[IM.eq[x.t][2]]||''}
   qshow(R,'spGems'+n,!!(x&&eqHasGem(x)));if(!ly)return;const b=qBox(ly);if(x){const ic=qAdd(ly.parentElement,itIco(IM.eq[x.t][8],86),b);['elvlBg'+n,'eLevel'+n,'spGems'+n].forEach(k=>{const q=qn(R,k);if(q)ly.parentElement.appendChild(q)})}
