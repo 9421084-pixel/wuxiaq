@@ -109,6 +109,7 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 .fbauto{width:100%;height:100%;border:2px solid #d9b45a;border-radius:10px;background:linear-gradient(#2f917f,#14594f);color:#fff;font:900 17px 'Noto Sans TC',sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.5);padding:0}.fbauto.set{font-size:24px;line-height:1}.fbauto.on{background:linear-gradient(#b8341f,#7a1c10)}
 .aurow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:#f6e7c4;border:2px solid #c9a96a;cursor:pointer;text-align:left;transition:background .15s,border-color .15s}.aurow .t{flex:1;min-width:0}.aurow .t b{display:block;font:900 17px/22px 'Noto Sans TC',sans-serif;color:#3a2410}.aurow .t small{display:block;font:500 13px/18px 'Noto Sans TC',sans-serif;color:#6a5438;margin-top:1px}
 .aurow .ausw{flex:none;position:relative;width:50px;height:28px;border-radius:14px;background:#a39580;box-shadow:inset 0 1px 4px rgba(0,0,0,.45);transition:background .15s}.aurow .ausw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.55);transition:left .15s}.aurow.on{background:#efe0b4;border-color:#2f917f}.aurow.on .ausw{background:#1f9a6a}.aurow.on .ausw::after{left:25px}
+.augrp{padding:2px 6px 0;text-align:left}.augrp b{display:block;font:900 17px/22px 'Noto Sans TC',sans-serif;color:#3a2410}.augrp small{display:block;font:500 13px/18px 'Noto Sans TC',sans-serif;color:#6a5438}.aurow.chk{padding:7px 14px}.aurow.chk .t small{margin-top:0}.aurow .aucb{flex:none;position:relative;width:24px;height:24px;border-radius:6px;background:#fff8e6;border:2px solid #8a7450;box-sizing:border-box}.aurow.on .aucb{background:#2f917f;border-color:#14594f}.aurow.on .aucb::after{content:'';position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .ausm{padding:4px 12px;text-align:left;line-height:1.7;font-size:16px;color:#3a2a10;max-height:300px;overflow:auto}.ausm p{margin:2px 0}.ausm .aur{font-weight:900;color:#a3261a}.ausm b{color:#1d6a3a}
 .aubar{display:flex;gap:12px;justify-content:center;margin-top:8px}.aubtn{flex:1;max-width:170px;height:46px;border:2px solid #d9b45a;border-radius:10px;background:linear-gradient(#2f917f,#14594f);color:#fff;font:900 19px 'Noto Sans TC',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.4);padding:0}.aubtn.stop{background:linear-gradient(#b8341f,#7a1c10)}.aubtn.sec{background:linear-gradient(#8a7a5a,#5a4a30)}.aubtn:active{transform:translateY(1px)}
 
@@ -3270,11 +3271,15 @@ function reward(d,i,first){
 // 原作戰鬥報告（UI_buzhen/a_fight_baogao_ui＋a_fight_baogao_node）：完勝／大勝／險勝／敗北、戰鬥回合、評價星數、銀兩、出戰弟子經驗與等級、首次三星獎勵翻倍、重播／繼續
 /* 本版自訂：自動推關。勝利後自動關掉戰報（掉落改用提示顯示）、前進到下一關再出戰；戰敗、體力不足、今日次數用完、已打到最後一關、離開關卡畫面都會自動停止。畫面上方有「點此停止」 */
 let AUTOF=false;
-const AUTOC=(()=>{const d={star3:0,eat:0,lob:0,chap:0,fast:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('xzm_auto')||'{}'))}catch(e){return d}})();
+const AUTOF_FOODS=['ID005','ID018','ID810','ID911'];/* 體力補品：叫花雞 +10（有每日上限）、鴛鴦五珍燴 +30、御用佛跳牆 +50、皇宴雲龍蝦 +100 */
+const AUTOC=(()=>{const d={star3:0,f:{}};try{const o=JSON.parse(localStorage.getItem('xzm_auto')||'{}');d.star3=o.star3?1:0;if(o.f&&typeof o.f==='object')for(const k of AUTOF_FOODS)d.f[k]=o.f[k]?1:0}catch(e){}return d})();
+const autoSave=()=>{try{localStorage.setItem('xzm_auto',JSON.stringify(AUTOC))}catch(e){}};
 function autoSet(){const ov=document.createElement('div');ov.className='hiov auset';
- const rows=[['fast','跳過戰鬥動畫','只跳過打過的關卡，直接看結果；第一次打的關卡一定播完整戰鬥'],['star3','三星才繼續','這一關沒拿到三星就停下來'],['eat','體力用完自動吃補品','依序吃叫花雞（有每日上限）→ 鴛鴦五珍燴 +30 → 御用佛跳牆 +50，吃不了就停下來'],['lob','也吃皇宴雲龍蝦（+100）','最貴重的補品，預設不吃；要先開上面的自動吃補品'],['chap','打完章節就停','關閉＝直接接著打下一章']];
- const draw=()=>{ov.innerHTML=`<div class="hibox sm"><div class="hin">自動推關設定</div><img class="hijs" src="a/ui/hi/fix_bg_tip_jinshutiao.png" alt=""><div class="hset">${rows.map(([k,n,t])=>`<div class="aurow nobm${AUTOC[k]?' on':''}" data-k="${k}" role="switch" aria-checked="${AUTOC[k]?'true':'false'}"><div class="t"><b>${n}</b><small>${t}</small></div><span class="ausw"></span></div>`).join('')}</div><div class="aubar"><button class="aubtn${AUTOF?' stop':''}" data-go="1" type="button">${AUTOF?'停止推關':'開始推關'}</button><button class="aubtn sec" data-hiclose="1" type="button">關閉</button></div></div>`;
-  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;AUTOC[k]=AUTOC[k]?0:1;try{localStorage.setItem('xzm_auto',JSON.stringify(AUTOC))}catch(e){}draw()});
+ const nm=t=>(IM.it&&IM.it[t]&&IM.it[t][0])||t,FX={ID005:'+10，每天有使用上限',ID018:'+30',ID810:'+50',ID911:'+100'};
+ const draw=()=>{ov.innerHTML=`<div class="hibox sm"><div class="hin">自動推關設定</div><img class="hijs" src="a/ui/hi/fix_bg_tip_jinshutiao.png" alt=""><div class="hset"><div class="aurow nobm${AUTOC.star3?' on':''}" data-k="star3" role="switch" aria-checked="${AUTOC.star3?'true':'false'}"><div class="t"><b>三星才繼續</b><small>這一關沒拿到三星就停下來</small></div><span class="ausw"></span></div>
+<div class="augrp nobm"><b>體力用完時自動吃</b><small>打勾的才會吃，由上到下依序吃；都沒打勾就直接停下來</small></div>${AUTOF_FOODS.map(t=>`<div class="aurow chk nobm${AUTOC.f[t]?' on':''}" data-f="${t}" role="checkbox" aria-checked="${AUTOC.f[t]?'true':'false'}"><span class="aucb"></span><div class="t"><b>${nm(t)}</b><small>${FX[t]}　持有 ${S.items[t]||0}</small></div></div>`).join('')}</div><div class="aubar"><button class="aubtn${AUTOF?' stop':''}" data-go="1" type="button">${AUTOF?'停止推關':'開始推關'}</button><button class="aubtn sec" data-hiclose="1" type="button">關閉</button></div></div>`;
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{AUTOC.star3=AUTOC.star3?0:1;autoSave();draw()});
+  ov.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const t=b.dataset.f;AUTOC.f[t]=AUTOC.f[t]?0:1;autoSave();draw()});
   ov.querySelector('[data-hiclose]').onclick=()=>ov.remove();ov.querySelector('[data-go]').onclick=()=>{ov.remove();autoToggle()}};
  ov.onclick=e=>{if(e.target===ov)ov.remove()};draw();document.body.appendChild(ov)}
 function autoBadge(){let e=document.getElementById('autob');if(!AUTOF){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='autob';e.type='button';e.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9998;padding:6px 16px;border:2px solid #d9b45a;border-radius:18px;background:#8a2012;color:#fff;font:900 15px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)';e.onclick=()=>autoStop('已停止自動推關');document.body.appendChild(e)}e.textContent='自動推關中・點此停止'}
@@ -3286,20 +3291,21 @@ function autoSummary(why){const r=AUTOR;AUTOR=null;if(!r||!r.w)return;const nm=p
   items=Object.entries(r.it).sort((a,b)=>b[1]-a[1]),shown=items.slice(0,12).map(([n,c])=>c>1?`${n} ×${c}`:n).join('、')+(items.length>12?`……等 ${items.length} 種`:''),sec=Math.max(1,Math.round((Date.now()-r.t0)/1000));
  const ov=document.createElement('div');ov.className='hiov';ov.style.zIndex=10001;
  ov.innerHTML=`<div class="hibox sm"><div class="hin">自動推關結果</div><div class="ausm nobm"><p class="aur">${why||'自動推關已停止'}</p><p>勝利 <b>${r.w}</b> 場，花了 ${sec>=60?Math.floor(sec/60)+' 分 ':''}${sec%60} 秒</p><p>關卡：${nm(r.from)} → ${nm(cur)}</p><p>銀兩 <b>+${r.coin}</b>　聲望 <b>+${r.swg}</b>　門派威望 <b>+${r.wei}</b></p>${r.eat?`<p>吃了 ${r.eat} 個補品恢復體力</p>`:''}<p>${items.length?'獲得：'+shown:'沒有掉落道具'}</p></div><div class="aubar"><button class="aubtn" data-hiclose="1" type="button">確定</button></div></div>`;
- ov.querySelector('[data-hiclose]').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
- /* 門派升級等視窗還開著就先等它關掉（最多等約 1 分鐘），摘要才不會疊在上面 */let w=0;const put=()=>{if((LVQ||busy||document.querySelector('.qypop'))&&++w<100){setTimeout(put,600);return}if(!AUTOF)document.body.appendChild(ov)};setTimeout(put,700)}
-/* 體力用完時依序補充：叫花雞（有每日上限）→ 鴛鴦五珍燴 +30 → 御用佛跳牆 +50 →（設定開啟才吃）皇宴雲龍蝦 +100；吃到了回傳 true */
-function autoEat(){const c=cfTick(),used=c.eatT&&c.eatT.d===CFD()?c.eatT.n:0;if(S.items.ID005>0&&used<vipRow()[3])return cfEat('tl');
- for(const t of ['ID018','ID810'].concat(AUTOC.lob?['ID911']:[]))if(S.items[t]>0){foodEat(t);return true}return false}
+ const shut=()=>{ov.remove();setTimeout(()=>{try{lvupFlush()}catch(e){}},50)};ov.querySelector('[data-hiclose]').onclick=shut;ov.onclick=e=>{if(e.target===ov)shut()};
+ /* 門派升級等視窗還開著就先等它關掉（最多等約 1 分鐘），摘要才不會疊在上面 */let w=0;const put=()=>{if((LVQ||LVHOLD||busy||document.querySelector('.qypop'))&&++w<100){setTimeout(put,600);return}if(!AUTOF)document.body.appendChild(ov)};setTimeout(put,700)}
+/* 體力用完時，依設定打勾的補品由上到下吃（叫花雞有每日上限）；吃到了回傳 true */
+const autoAnyFood=()=>AUTOF_FOODS.some(t=>AUTOC.f[t]);
+function autoEat(){const c=cfTick(),used=c.eatT&&c.eatT.d===CFD()?c.eatT.n:0;if(AUTOC.f.ID005&&S.items.ID005>0&&used<vipRow()[3])return cfEat('tl');
+ for(const t of ['ID018','ID810','ID911'])if(AUTOC.f[t]&&S.items[t]>0){foodEat(t);return true}return false}
 function autoNext(){if(!AUTOF)return;const blk=document.querySelector('.qypop,.hiov');if(busy||blk){/* 門派升級的恭喜視窗：停留約 2 秒後自動按確定（其他視窗不動，等你處理） */if(!busy){const b=document.querySelector('.qypop [data-n="btnShow"]');if(b&&++AUTOW>=3){AUTOW=0;b.click()}
    /* 有其他視窗擋住超過約 16 秒（不是設定視窗）：提示並停止，不要無聲卡住 */if(!b&&!document.querySelector('.auset')&&++AUTOS>=20){AUTOS=0;autoStop('有視窗擋住了，自動推關已停止；處理完再按一次「自動推關」');return}}setTimeout(autoNext,800);return}AUTOW=0;AUTOS=0;
  if(tab!==0||MAPV){autoStop('已離開關卡畫面，自動推關停止');return}
  const{d,i}=S.cur;if(!LIST[d][i]||!playable(d,i)){autoStop('已打到目前可挑戰的最後一關，自動推關停止');return}
  if(!S.team.length){autoStop('請先到佈陣安排出戰弟子');return}
  if(lcLeft(d,i)<=0){autoStop('這一關今日次數用完，自動推關停止');return}
- if(cfTick().tl<1){if(AUTOC.eat&&autoEat()){if(AUTOR)AUTOR.eat++}else{autoStop(AUTOC.eat?'體力不足，也沒有可吃的補品，自動推關停止':'體力不足，自動推關停止');return}}
+ if(cfTick().tl<1){if(autoAnyFood()&&autoEat()){if(AUTOR)AUTOR.eat++}else{autoStop(autoAnyFood()?'體力不足，打勾的補品也吃完了，自動推關停止':'體力不足，自動推關停止');return}}
  fight()}
-function autoAdv(d,i){if(!AUTOF)return;if(AUTOC.chap&&LIST[d][i+1]&&LIST[d][i+1].c!==LIST[d][i].c){autoStop('本章已推完，自動推關停止');return}const c=S.cur;if(c.d===d&&c.i===i&&LIST[d][i+1]&&playable(d,i+1))S.cur={d,i:i+1};setTimeout(autoNext,AUTOSK?400:900)}
+function autoAdv(d,i){if(!AUTOF)return;const c=S.cur;if(c.d===d&&c.i===i&&LIST[d][i+1]&&playable(d,i+1))S.cur={d,i:i+1};setTimeout(autoNext,AUTOSK?400:900)}
 function autoToggle(){if(AUTOF){autoStop('已停止自動推關');return}if(busy)return;AUTOF=true;AUTOS=0;AUTOR={w:0,coin:0,swg:0,wei:0,it:{},eat:0,t0:Date.now(),from:{d:S.cur.d,i:S.cur.i}};autoBadge();toast('自動推關：開始');autoNext()}
 function fightReport(b,rr,R0,f3,d,i,op){if(!QY){qyLoad().then(()=>fightReport(b,rr,R0,f3,d,i,op));return}const win=b.win,bg=op?op.bg:CP.ch[LIST[d][i].c].bg;
  qyPop('fbg',(R,close)=>{{const g=document.createElement('div');g.className='qa';g.style.cssText=`left:0;top:74px;width:960px;height:566px;background:url(a/bg/${bg}.jpg) center 70%/cover`;R.insertBefore(g,R.firstChild)}
@@ -3324,7 +3330,7 @@ function fight(){
  if(lcLeft(S.cur.d,S.cur.i)<=0){lcReset(S.cur.d,S.cur.i);return}
  {const c=cfTick();if(c.tl<1){tiliLow();return}c.tl--}
  LVHOLD=1;
- const {d,i}=S.cur,li=LIST[d][i].li;/* 自動推關跳過動畫：只跳過「打過的關卡」，第一次打的關卡一定播完整戰鬥 */SKIP=AUTOSK=!!(AUTOF&&AUTOC.fast&&(d===0?i!==S.prog[d]:lvDone(d,i)));EVB=null;
+ const {d,i}=S.cur,li=LIST[d][i].li;/* 自動推關跳過動畫：只跳過「打過的關卡」，第一次打的關卡一定播完整戰鬥 */SKIP=AUTOSK=!!(AUTOF&&(d===0?i!==S.prog[d]:lvDone(d,i)));EVB=null;
  busy=true;const b=sim(li);last={b,li,d,i};blog(`開打 ${CP.lv[li].n}（${d}-${i}）共${b.steps.length}步`);render();{const c=document.getElementById('cv');if(c)c.scrollIntoView({block:'center'})}
  playBattle(b,()=>{endGuard();blog('戰鬥結束 '+(b.win?'勝':'敗'));if(b.win)lcUse(d,i,1);const first=d===0?i===S.prog[d]:!lvDone(d,i),z=LIST[d][i],nx=LIST[d][i+1],chn=z.c,stl=CP.ch[chn].st||[];
   const go=()=>{busy=false;
@@ -3602,7 +3608,7 @@ function cfExp(x){const c=cf();if(!x)return;/* 威望鎖定（原作鉆石月卡
  if(ups.length){const L0=ups[0]-1;if(!LVQ)LVQ={from:L0,to:c.lv};else LVQ.to=c.lv;setTimeout(lvupFlush,300)}}
 // 門派升級畫面（原作 LevelUpView：UI_buzhen/a_lvup_tip_ui）；戰鬥中升級時，等戰鬥報告按「繼續」或關閉後才顯示（原作 CombatResultView.next）
 let LVQ=null,LVHOLD=0;
-function lvupFlush(){if(!LVQ||busy||LVHOLD||document.querySelector('.qypop'))return;const q=LVQ;LVQ=null;if(!QY){qyLoad().then(()=>{LVQ=q;lvupFlush()});return}const c=cf(),L=q.to;let cr=0,co=0;for(let l=q.from;l<L;l++){cr+=CLV[l-1][4];co+=CLV[l-1][5]}
+function lvupFlush(){if(!LVQ||busy||LVHOLD||document.querySelector('.qypop,.ausm'))return;const q=LVQ;LVQ=null;if(!QY){qyLoad().then(()=>{LVQ=q;lvupFlush()});return}const c=cf(),L=q.to;let cr=0,co=0;for(let l=q.from;l<L;l++){cr+=CLV[l-1][4];co+=CLV[l-1][5]}
  sfx('_levelup');qyPop('lvup',(R,close)=>{qtx(R,'str_ui_65','門派等級 :');qtx(R,'str_ui_66','門派威望 :');qtx(R,'str_ui_67','弟子等級上限 :');qtx(R,'str_ui_68','強化等級上限 :');qtx(R,'str_ui_69','額外獎勵 :');qtx(R,'str_ui_70','可出戰人數 :');
   qtx(R,'txtLevel',L);qshow(R,'spLevelUp',1);qtx(R,'txtExp',`${c.ex}/${CLV[Math.min(CLV.length,L)-1][0]}`);qtx(R,'txtMaxHeroLevel',CLV[L-1][2]);qtx(R,'txtMaxEquipLevel',CLV[L-1][3]);qtx(R,'txtCredits',cr);qtx(R,'txtCoins',co);
   const inc=CLV[L-1][6]-CLV[q.from-1][6];qtx(R,'txtSlotsInc','+'+inc);qhide(R,'mcSurpriseBg');
