@@ -5438,7 +5438,9 @@ function ljAfter(){if(EVB&&EVB.kind==='lj'&&!EVB.done){scene(EVB.b,'bg_huashan',
  {const lb=qn(T,'btnLibao');lb.onclick=ljDaily;/* 禮包鈕被自己平台的人物蓋住：拉到最上層 */lb.style.zIndex=60;lb.style.pointerEvents='auto';let p=lb.parentElement;while(p&&p!==T){if(getComputedStyle(p).position!=='static'&&!p.style.zIndex)p.style.zIndex=60;p=p.parentElement}}{const c=qn(T,'btnChat');if(c)c.onclick=()=>toast('單機版沒有聊天頻道')}(qn(T,'btnXiulian')||{}).onclick=()=>{const ids=S.team.filter(i=>S.heroes[i]);if(!ids.length)return;HDRET={tab:6,MAPV:false,xl:1};tab=1;XLV=ids[0];render()};/* 原作 XiuLianView 關閉＝popFullScreen：回論劍 */
  const sc=R.querySelector('#ljsc');sc.scrollTop=LJSC!=null?LJSC:sc.scrollHeight;let ly=sc.scrollTop;sc.onscroll=()=>{LJSC=sc.scrollTop;ljPlatMove(sc.scrollTop-ly);ly=sc.scrollTop};dragScrollY(sc);ljPlatAnim(R);
  {const w=R.closest('.qyw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)*.6}if(g)toast(`論劍名次收益：聲望 +${g}`)}
-function dragScrollY(el){let sy=null,st=0,mv=0;el.addEventListener('mousedown',e=>{sy=e.clientY;st=el.scrollTop;mv=0});window.addEventListener('mousemove',e=>{if(sy==null)return;const d=e.clientY-sy;if(Math.abs(d)>4)mv=1;el.scrollTop=st-d*1.5});window.addEventListener('mouseup',()=>{sy=null});el.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=0}},true)}
+/* 拖曳時才在 window 掛監聽、放開即移除（以前每次重繪都掛一次且不移除，舊畫面 DOM 無法回收，越玩越卡） */
+function dragScrollY(el){let sy=null,st=0,mv=0;const mm=e=>{if(sy==null||!el.isConnected){off();return}const d=e.clientY-sy;if(Math.abs(d)>4)mv=1;el.scrollTop=st-d*1.5},off=()=>{sy=null;window.removeEventListener('mousemove',mm);window.removeEventListener('mouseup',off)};
+ el.addEventListener('mousedown',e=>{off();sy=e.clientY;st=el.scrollTop;mv=0;window.addEventListener('mousemove',mm);window.addEventListener('mouseup',off)});el.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=0}},true)}
 // 點自己（平台上的自己）：同一個資訊視窗顯示自己的陣容，「查看詳情」進自己的弟子詳情，不能挑戰
 function ljMe(){const l=ljS(),hs=[];S.team.filter(id=>S.heroes[id]).forEach(id=>{hs[slotOf(id)]=id});return{name:S.sect,exp:l.exp,al:ljLevel(l.exp),win:l.win||0,lose:l.lose||0,hs,lv:0,fm:S.cfm,flv:((S.fm||{})[S.cfm]||{}).lv||1,me:1}}
 function ljInfo(r){const l=ljS(),me=r==='me',b=me?ljMe():ljBot(r);qyPop('ljxx',(R,close)=>{
@@ -5657,11 +5659,11 @@ function kjViewAfter(){const R=document.getElementById('kjvi');if(!R||!KJV)retur
   qhide(MU,'mc1','mc2');KJV.c.forEach((x,j)=>{const m=k.L[x],z=86,c=IM.cols,ic=kjIc(m.t,m.lv);const e=qAdd(MU,`<span title="取出" style="display:block;width:86px;height:86px;cursor:pointer;background:url(a/ui/items.webp?v=13) ${-(ic%c)*z}px ${-Math.floor(ic/c)*z}px/${c*z}px auto no-repeat;outline:3px solid #c9a54a;border-radius:6px"></span>`,{l:60+j*120,t:-250,w:86,h:86});e.style.pointerEvents='auto';e.onclick=()=>{KJV.c=KJV.c.filter(y=>y!==x);render()}});
   qshow(MU,'mcNone',!M.length);qtx(MU,'mcNone','當前沒有可用於升階的同階口訣');
   const sl=qn(MU,'mcSlotList'),box=qAdd(MU,'',qBox(sl));box.classList.add('apvs');
-  M.forEach((x,j)=>{const m=k.L[x],d=document.createElement('div'),on=KJV.c.includes(x);d.className='qa apvn';d.style.cssText=`left:4px;top:${j*118}px;width:332px;height:114px;cursor:pointer`;d.innerHTML=QY.L.kjun;box.appendChild(d);
+  vList(box,'kju:'+u,M.length,118,j=>{const x=M[j];const m=k.L[x],d=document.createElement('div'),on=KJV.c.includes(x);d.className='qa apvn';d.style.cssText=`left:4px;top:${j*118}px;width:332px;height:114px;cursor:pointer`;d.innerHTML=QY.L.kjun;box.appendChild(d);
    qtx(d,'txtName',IM.kj[m.t][0]);{const e=qn(d,'txtName');if(e){e.style.color=GCOL[kjG(m.lv)];e.style.textShadow='0 0 2px #000'}}qtx(d,'txtLevel',KJLV[m.lv-1]);qtx(d,'txtAttribute',kjTxt(m));qshow(d,'mcTick',on);qshow(d,'bgFrame',on);
    const GL='DCBA';for(let g=0;g<4;g++)qshow(d,'mcGrade'+GL[g],g===kjG(m.lv));KJQ.forEach((q,i)=>qshow(d,'mc'+q,kjQ(m)===i));
    const fr=d.querySelector('[data-im="fix_a_bg_buzhen_00"]');if(fr)kjIconEl(fr.parentElement,fr,m);const ic=qn(d,'mcIcon');if(ic)ic.style.display='none';
-   d.style.pointerEvents='auto';d.onclick=()=>{if(on)KJV.c=KJV.c.filter(y=>y!==x);else{if(KJV.c.length>=4){toast('最多放入 4 個口訣');return}KJV.c.push(x)}render()}});
+   d.style.pointerEvents='auto';d.onclick=()=>{if(on)KJV.c=KJV.c.filter(y=>y!==x);else{if(KJV.c.length>=4){toast('最多放入 4 個口訣');return}KJV.c.push(x)}render()};return d});
   const bs=[...MU.querySelectorAll('[data-n="btnUpgrade"]')].pop(),bc=qn(MU,'btnCancel');pe(bc).onclick=()=>{KJV.c=[];render()};
   pe(bs).onclick=()=>{if(max){toast('口訣已達最高階');return}if(KJV.c.length<4){toast(`請選擇 4 個${KJLV[o.lv-1]}口訣`);return}if(S.silver<cost){toast('銀兩不夠');return}S.silver-=cost;KJV.c.forEach(x=>delete k.L[x]);KJV.c=[];o.lv++;o.v=kjRoll(o.t,o.lv);save();toast(`升階成功！${K[0]} ${KJLV[o.lv-1]}・${kjTxt(o)}`);render()}}
  if(KJV.tab==='cast'&&MC){qtx(MC,'txtName',K[0]);{const nm=qn(MC,'txtName');if(nm){nm.style.color=GCOL[kjG(o.lv)];nm.style.fontSize='26px'}}qtx(MC,'txtLevel',KJLV[o.lv-1]);qtx(MC,'txtAttrName',KJA[K[1]]||K[1]);qtx(MC,'txtAttrValue',kjTxt(o).replace(/^[^+]*/,''));qtx(MC,'txtDesc',K[5]);{const d=qn(MC,'txtDesc');if(d)d.classList.add('nobm')}
@@ -6530,10 +6532,10 @@ function zfuAfter(){const R=document.getElementById('zfu');if(!R)return;const f=
    const ch2=fmChance();S.silver-=cost;for(const k of FMUP.c){const m=M.find(x=>x.k===k);if(!m)continue;const x=S.fm[m.t];if(k.includes(':s'))x.n=Math.max(0,(x.n||0)-1);else if(x.n>0){x.lv=1;x.n--}else{delete S.fm[m.t];if(S.cfm===m.t)S.cfm=f}}
    const ok=Math.random()*100<ch2,old=o.lv;if(ok)o.lv++;FMUP={c:[],r:{ok,o:old,n:o.lv}};save();render()};
   const sc=qn(R,'mcSlotList'),box=qAdd(R,'',qBox(sc));box.classList.add('apvs');qshow(R,'mcNone',!M.length);
-  M.forEach((m,i)=>{const X=IM.fm[m.t],d=document.createElement('div'),on=FMUP.c.includes(m.k);d.className='qa apvn';d.style.cssText=`left:0;top:${i*120}px;width:385px;height:116px;cursor:pointer;transform:scale(.88);transform-origin:0 0`;d.innerHTML=QY.L.zfn;box.appendChild(d);
+  vList(box,'fmu:'+f,M.length,120,i=>{const m=M[i];const X=IM.fm[m.t],d=document.createElement('div'),on=FMUP.c.includes(m.k);d.className='qa apvn';d.style.cssText=`left:0;top:${i*120}px;width:385px;height:116px;cursor:pointer;transform:scale(.88);transform-origin:0 0`;d.innerHTML=QY.L.zfn;box.appendChild(d);
    qtx(d,'txtName',X[0]);{const e=qn(d,'txtName');if(e){e.style.fontSize='26px';e.style.color='#fff6dc'}}qtx(d,'txtLevel',m.lv);G.forEach((g,k)=>qshow(d,g,k===X[1]));qhide(d,'isDeployed','spSummit','txtSummit','characterLian','spGems');qshow(d,'mcTickBg',1);qshow(d,'mcTick',on);qshow(d,'bgFrame',on);qshow(d,'bgDark',!on);
    const fr=d.querySelector('[data-im="fix_a_bg_buzhen_00"]');if(fr){const z=86,c=IM.cols,ix=X[5];qAdd(fr.parentElement,`<span style="display:block;width:86px;height:86px;background:url(a/ui/items.webp?v=13) ${-(ix%c)*z}px ${-Math.floor(ix/c)*z}px/${c*z}px auto no-repeat"></span>`,qBox(fr,15))}
-   d.style.pointerEvents='auto';d.onclick=()=>{if(on)FMUP.c=FMUP.c.filter(x=>x!==m.k);else{if(FMUP.c.length>=5){toast('最多放入 5 個陣法');return}FMUP.c.push(m.k)}render()}})}}
+   d.style.pointerEvents='auto';d.onclick=()=>{if(on)FMUP.c=FMUP.c.filter(x=>x!==m.k);else{if(FMUP.c.length>=5){toast('最多放入 5 個陣法');return}FMUP.c.push(m.k)}render()};return d})}}
 // 原作 FormationView（UI_buzhen/a_buzhen_zhenfashengji_ui＋a_buzhen_chuzhan_node2）：左邊陣法說明與陣首／中／尾加成，右邊「選擇陣法」清單
 function zfAfter(){const R=document.getElementById('zfi');if(!R||!FMSEL)return;const f=FMSEL,F=IM.fm[f],o=S.fm[f],G=['mcGradeD','mcGradeC','mcGradeB','mcGradeA'],top=[...R.children];
  const own=Object.keys(S.fm||{}).filter(x=>IM.fm[x]).sort((a,b)=>(b===S.cfm)-(a===S.cfm)||IM.fm[b][1]-IM.fm[a][1]);
@@ -6542,10 +6544,10 @@ function zfAfter(){const R=document.getElementById('zfi');if(!R||!FMSEL)return;c
  ['Front','Middle','Back'].forEach((k,p)=>{const t=fmTxt(f,p,o.lv),j=t.lastIndexOf(' ');qtx(R,'txt'+k,t.slice(0,j));qtx(R,'txt'+k+'Val',t.slice(j+1));const v=qn(R,'txt'+k+'Val');if(v)v.style.color='#2a9a3a'});
  const use=S.cfm===f;qshow(R,'mcUse',!use);qshow(R,'mcUsed',use);const bu=qn(R,'btnUse'),bg=qn(R,'btnUpgrade');if(bu){bu.disabled=use;if(!use)bu.dataset.fuse=f}if(bg){bg.dataset.fup=f}
  const sc=qn(R,'mcSlotList'),box=qAdd(R,'',qBox(sc));box.classList.add('apvs');
- own.forEach((x,i)=>{const X=IM.fm[x],d=document.createElement('div');d.className='qa apvn';d.style.cssText=`left:8px;top:${i*120}px;width:385px;height:116px;cursor:pointer`;d.innerHTML=QY.L.zfn;box.appendChild(d);
+ vList(box,'fml',own.length,120,i=>{const x=own[i];const X=IM.fm[x],d=document.createElement('div');d.className='qa apvn';d.style.cssText=`left:8px;top:${i*120}px;width:385px;height:116px;cursor:pointer`;d.innerHTML=QY.L.zfn;box.appendChild(d);
   qtx(d,'txtName',X[0]);{const e=qn(d,'txtName');if(e){e.style.fontSize='26px';e.style.color='#fff6dc'}}qtx(d,'txtLevel',S.fm[x].lv);G.forEach((g,k)=>qshow(d,g,k===X[1]));qhide(d,'mcTickBg','mcTick','spSummit','txtSummit','characterLian','spGems');qshow(d,'isDeployed',S.cfm===x);qshow(d,'bgFrame',x===f);qshow(d,'bgDark',x!==f);
   const fr=d.querySelector('[data-im="fix_a_bg_buzhen_00"]');if(fr){const z=86,c=IM.cols,ix=X[5];qAdd(fr.parentElement,`<span style="display:block;width:86px;height:86px;background:url(a/ui/items.webp?v=13) ${-(ix%c)*z}px ${-Math.floor(ix/c)*z}px/${c*z}px auto no-repeat"></span>`,qBox(fr,15))}
-  d.style.pointerEvents='auto';d.onclick=()=>{FMSEL=x;render()}})}
+  d.style.pointerEvents='auto';d.onclick=()=>{FMSEL=x;render()};return d})}
 // 原作 ZhuweiPopup（UI_buzhen/a_zhuwei_ui_pop）：開啟位置、逆轉威勢的確認視窗；SuperDrummersView_1（a_buzhen_zhuwei_zhanqi_pop）：戰旗令只換專屬弟子
 function zwPop(idx,buy,ok){qyPop('zwpop',(R,close)=>{const P=D.zw.pos[idx];qtx(R,'txtTitle',P[0]);
  ['txtBuy','mcYuanbao','txtCredits','txtConfirmOpen','mcOpen'].forEach(n=>qshow(R,n,buy));['txtContent','mcConfirm'].forEach(n=>qshow(R,n,!buy));
@@ -7082,11 +7084,11 @@ function wguAfter(){const R=document.getElementById('wgu');if(!R||!WGUP)return;c
    const ch2=wgChance();S.silver-=cost;for(const k of WGUP.c){const m=M.find(x=>x.k===k);if(!m)continue;const x=S.wx[m.t];x.n--;if(x.n<=0)delete S.wx[m.t]}
    const ok=Math.random()*100<ch2,old=o.lv;if(ok)o.lv++;WGUP={t,h:TF,c:[],r:{ok,o:old,n:o.lv}};save();render()};
   const sc=qn(R,'mcSlotList'),box=qAdd(R,'',qBox(sc));box.classList.add('apvs');qshow(R,'mcNone',!M.length);
-  M.forEach((m,i)=>{const Y=IM.wx[m.t],d=document.createElement('div'),on=WGUP.c.includes(m.k);d.className='qa apvn';d.style.cssText=`left:4px;top:${i*118}px;width:332px;height:114px;cursor:pointer`;d.innerHTML=QY.L.wgun;box.appendChild(d);
+  vList(box,'wgu:'+t,M.length,118,i=>{const m=M[i];const Y=IM.wx[m.t],d=document.createElement('div'),on=WGUP.c.includes(m.k);d.className='qa apvn';d.style.cssText=`left:4px;top:${i*118}px;width:332px;height:114px;cursor:pointer`;d.innerHTML=QY.L.wgun;box.appendChild(d);
    qtx(d,'txtName',Y[0]);{const e=qn(d,'txtName');if(e){e.style.color=GCOL[Y[1]];e.style.textShadow='0 0 2px #000';e.style.left='160px';e.style.top='26px';e.style.transform='translate(0,-50%)'}}qtx(d,'txtLevel',m.lv);for(let g=0;g<4;g++)qshow(d,'mcGrade'+GL[g],g===Y[1]);qtx(d,'txtRange','');qtx(d,'txtPower',wxPow(m.t,m.lv));
    qshow(d,'mcTick',on);qshow(d,'bgFrame',on);
    const fr=d.querySelector('[data-im="fix_a_bg_buzhen_00"]');if(fr){const z=86,c=IM.cols,ix=Y[7];qAdd(d,`<span style="display:block;width:86px;height:86px;background:url(a/ui/items.webp?v=13) ${-(ix%c)*z}px ${-Math.floor(ix/c)*z}px/${c*z}px auto no-repeat"></span>`,qBox(fr,15))}
-   d.style.pointerEvents='auto';d.onclick=()=>{if(on)WGUP.c=WGUP.c.filter(x=>x!==m.k);else{if(WGUP.c.length>=5){toast('最多放入 5 本武功');return}WGUP.c.push(m.k)}render()}})}
+   d.style.pointerEvents='auto';d.onclick=()=>{if(on)WGUP.c=WGUP.c.filter(x=>x!==m.k);else{if(WGUP.c.length>=5){toast('最多放入 5 本武功');return}WGUP.c.push(m.k)}render()};return d})}
  bmApply(R);layoutScl()}
 function bagView2(){if(EQC&&eqOf(EQC.u))return eqCastView();EQC=null;if(XJW&&S.wx[XJW.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="xjws">${QY.L.sjws}</div></div></div>`;XJW=null;if(XJV&&S.wx[XJV.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="xjtp">${QY.L.sjtp}</div></div></div>`;XJV=null;if(KJV&&kjS().L[KJV.u])return kjView();KJV=null;if(WGUP&&S.wx[WGUP.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="wgu">${QY.L.wgu}</div></div></div>`;WGUP=null;if(BMSG){const m=BMSG;BMSG='';setTimeout(()=>toast(m),0)}const card=(k,lay)=>`<div class="wgc"><div class="wgci qy" ${k}>${QY.L[lay]}</div></div>`,empt=`<div class="wgc"><div class="wgci qy"><div class="qa" style="left:0;top:515px">${QY.L.wgz}</div></div></div>`;
  let key='bb3',cs=[];
@@ -7564,8 +7566,14 @@ function cyTxt(t){if(!CY)return esc(t);let o='';for(const ch of t){const m=CY.c[
 // 直向清單：滑鼠拖曳捲動（滾輪原生捲動），不顯示捲軸
 // 文字框內容超出固定高度時：外觀照原版（不加捲軸、不放大），改成可以在框內上下捲動（滑鼠滾輪／手指拖曳）看完整內容（本版自訂）
 function qScrollTxt(el){if(!el)return;Object.assign(el.style,{overflowY:'auto',overflowX:'hidden',pointerEvents:'auto',touchAction:'pan-y'});el.classList.add('nosb');dragPanY(el)}
-function dragPanY(el){let D=null;el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;D={y:e.clientY,t:el.scrollTop,k:(el.getBoundingClientRect().height/el.offsetHeight)||1}});
- window.addEventListener('pointermove',e=>{if(!D||!el.isConnected)return;el.scrollTop=D.t-(e.clientY-D.y)/D.k});window.addEventListener('pointerup',()=>{D=null});el.addEventListener('dragstart',e=>e.preventDefault());el.style.userSelect='none'}
+/* 長清單只畫看得到的那幾列（捲動時補畫），並記住捲動位置；武功升級、陣法升級／選擇、口訣升階的清單以前一次畫出全部列，武功或陣法很多時每點一下都要重畫幾百列而卡頓 */
+const VLS={};function vList(box,key,n,rh,build){const sp=document.createElement('div');sp.style.cssText=`position:absolute;left:0;top:0;width:1px;height:${Math.max(0,n*rh)}px;pointer-events:none`;box.appendChild(sp);const on=new Map();let init=true;
+ const upd=()=>{if(!box.isConnected)return;const st=box.scrollTop,h=box.clientHeight||700,a=Math.max(0,Math.floor(st/rh)-2),b=Math.min(n-1,Math.ceil((st+h)/rh)+2);
+  for(const[i,el]of on)if(i<a||i>b){el.remove();on.delete(i)}for(let i=a;i<=b;i++)if(!on.has(i)){const el=build(i);if(el){on.set(i,el);if(!init)try{bmApply(el)}catch(e){}}}};
+ if(VLS[key]!=null)box.scrollTop=VLS[key];upd();init=false;
+ box.addEventListener('scroll',()=>{VLS[key]=box.scrollTop;if(box._rq)return;box._rq=1;requestAnimationFrame(()=>{box._rq=0;upd()})})}
+function dragPanY(el){let D=null;const pm=e=>{if(!D||!el.isConnected){off();return}el.scrollTop=D.t-(e.clientY-D.y)/D.k},off=()=>{D=null;window.removeEventListener('pointermove',pm);window.removeEventListener('pointerup',off);window.removeEventListener('pointercancel',off)};
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;off();D={y:e.clientY,t:el.scrollTop,k:(el.getBoundingClientRect().height/el.offsetHeight)||1};window.addEventListener('pointermove',pm);window.addEventListener('pointerup',off);window.addEventListener('pointercancel',off)});el.addEventListener('dragstart',e=>e.preventDefault());el.style.userSelect='none'}
 function dragPan(el){if(!el)return;const k=()=>{const r=el.getBoundingClientRect();return r.width/el.offsetWidth||1};
  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;DP={el,sx:e.clientX,sy:e.clientY,sl:el.scrollLeft,st:el.scrollTop,k:k(),moved:false,v:el.scrollHeight>el.clientHeight+2&&el.scrollWidth<=el.clientWidth+2}});
  el.addEventListener('dragstart',e=>e.preventDefault());
