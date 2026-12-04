@@ -5754,7 +5754,8 @@ const icStyleN=(h,z)=>{const m=HM[h],k=m?m.ic:-1;if(k<0)return'';return`backgrou
 const BZSLOT={2:0,4:1,5:2,6:3,7:4,8:5,9:6},BZCH=['shou','zhong','zhong','zhong','wei','wei','wei'];
 let BZPK=null;
 // 原作 HeroInfoScene(deployView)：點已上陣弟子 → 查看／替換（佈陣畫面沒有下陣）
-function bzHeroPop(id,i){const H=HM[id],o=S.heroes[id],u=hst(id),lv=o.lv+(o.tp||0);
+/* 修正：佈陣裡看已上陣弟子時，屬性改顯示套上目前陣法（陣首／陣中／陣尾）後的數值；以前只顯示弟子本身數值，看起來像陣法沒作用（戰鬥一直有套用） */
+function bzHeroPop(id,i){const H=HM[id],o=S.heroes[id],u=(()=>{try{if(S.team.includes(id))return myUnit(id,slotOf(id))}catch(e){}return hst(id)})(),lv=o.lv+(o.tp||0);
  // 原作 HeroInfoScene(deployView)：UI_hero/a_hero_yiyouxunxi_UI；左鍵「查看」、右鍵「換人」，中間鍵隱藏
  qyPop('hyy',(R,close)=>{{const e=qn(R,'txtName');if(e){e.classList.add('nobm');e.innerHTML=l36Html(H.n,H.r||0,.8)}}/* 原作 txtName：隸書點陣字、依品級上色、白色描邊（與其他畫面的弟子名相同） */
   ['A','B','C','D'].forEach((g,k)=>qshow(R,'mcGrade'+g,(H.r||0)===3-k));qtx(R,'txtItemType','弟子');qtx(R,'txtLevel',`${o.lv}級(+${o.tp||0})`);
