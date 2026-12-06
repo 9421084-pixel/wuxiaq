@@ -2939,11 +2939,18 @@ const jmSoulPts=h=>Math.round(Math.round((HM[h].val?HM[h].val[0]:50)/hireCost(h)
 const jmCands=id=>heroOrder().filter(h=>h!==id&&S.heroes[h].lv+(S.heroes[h].tp||0)<=1&&!S.team.includes(h)&&!zwSlots().some(z=>z&&z.u===h)).sort((a,b)=>b.localeCompare(a));
 function jmPreview(id){const x=jlArr(id)[JLS],J=D.jl[x.t],M=JLB?35:JLMAX;let add=0,hb=false;for(const h of JMU.h){add+=jmHeroPts(h);if((HM[h].r||0)>=2)hb=true}for(const h in JMU.s){add+=jmSoulPts(h)*JMU.s[h];if((HM[h].r||0)>=2)hb=true}
  let e=x.x+add,L=x.lv;while(L<M&&e>=J[6]*10*L){e-=J[6]*10*L;L++}return{x,J,add,e,L,hb,M}}
+/* 本版（使用者要求）：點一下魂魄跳出數量視窗，可加減或按「最大」一次放入（預設最大＝放到穴位滿級所需數量，不超過持有數）；長按仍可連續放入 */
+function jmSoulMax(id,h){const P=jmPreview(id);if(P.L>=P.M)return 0;let rem=-P.e;for(let l=P.L;l<P.M;l++)rem+=P.J[6]*10*l;const pt=Math.max(1,jmSoulPts(h));return Math.max(0,Math.min(S.souls[h]-(JMU.s[h]||0),Math.ceil(rem/pt)))}
+function jmQty(id,h,done){const mx=jmSoulMax(id,h);if(mx<1){toast(jmPreview(id).L>=jmPreview(id).M?'穴位等級已達上限!':'魂魄數量不足');return}qyPop('gmdj',(R,close)=>{let q=mx;const pt=jmSoulPts(h),up=()=>{qtx(R,'txtNum',q);const o=JMU.s[h]||0;JMU.s[h]=o+q;const P=jmPreview(id);JMU.s[h]=o;if(!o)delete JMU.s[h];qtx(R,'txtPrice',`經絡點+${pt*q}　Lv${P.x.lv}→Lv${P.L}`)};
+ qtx(R,'txtDes',`投入「${HM[h].n}」魂魄的數量（持有 ${S.souls[h]-(JMU.s[h]||0)}）`);qtx(R,'str_ui_93','預覽:');{const ti=R.querySelector('[data-im=art_font_goumaidaoju]');if(ti){const b=qBox(ti);ti.style.display='none';qAdd(ti.parentElement,`<div style="display:flex;justify-content:center;align-items:center;width:100%;height:100%">${gtImg('投入魂魄',300,null,30)}</div>`,{l:b.l-60,t:b.t-4,w:b.w+120,h:b.h+8})}}qshow(R,'mcYuanshen',0);qshow(R,'mcCredit',0);qshow(R,'mcCoin',0);
+ R.querySelectorAll('[data-n="btnClose"]').forEach(e=>{pe2(e).onclick=close});
+ pe2(qn(R,'btnMin')).onclick=()=>{q=1;up()};pe2(qn(R,'btnReduce')).onclick=()=>{q=Math.max(1,q-1);up()};pe2(qn(R,'btnAdd')).onclick=()=>{q=Math.min(mx,q+1);up()};pe2(qn(R,'btnMax')).onclick=()=>{q=mx;up()};
+ pe2(qn(R,'btnConfirm')).onclick=()=>{close();JMU.s[h]=(JMU.s[h]||0)+q;done()};up()})}
 function jmuView(){return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="jmu">${QY.L.xw}</div></div></div>`}
 function jmuAfter(){const R=document.getElementById('jmu');if(!R||!JMU)return;const id=HSEL,P=jmPreview(id),{x,J,L,e,M}=P,val=lv=>`${ANAME[J[2]]}:${Math.round(J[3]*lv*(FLAT.includes(J[2])?.5:1))}`;
  const back=()=>{JMU=null;JLUP=false;render()};pe2(qn(R,'btnBack')).onclick=back;pe2(qn(R,'btnClose')).onclick=back;
  qtx(R,'txtName',J[0]);{const e2=qn(R,'txtName');if(e2)e2.style.color=GCOL[J[1]]}['D','C','B','A'].forEach((g,i)=>qshow(R,'mcGrade'+g,J[1]===i));qtx(R,'txtLevel',L);qtx(R,'txtEffect',val(L));qtx(R,'txtNextEffect',val(Math.min(L+1,M)));qtx(R,'txtNextLevel',Math.min(L+1,M));
- qtx(R,'str_ui_266','消耗弟子或魂魄升級穴位');qtx(R,'str_long_press_soul','長按魂魄可快速使用');qtx(R,'str_ui_267','經絡點:');qtx(R,'txtExp',L>=M?'已達上限':`${Math.round(e)}/${J[6]*10*L}`);
+ qtx(R,'str_ui_266','消耗弟子或魂魄升級穴位');qtx(R,'str_long_press_soul','點魂魄可選數量，長按可快速使用');qtx(R,'str_ui_267','經絡點:');qtx(R,'txtExp',L>=M?'已達上限':`${Math.round(e)}/${J[6]*10*L}`);
  {const b=qn(R,'mcExp');if(b)b.style.clipPath=`inset(0 ${L>=M?0:100-Math.min(100,e/(J[6]*10*L)*100)}% 0 0)`}
  const hs=jmCands(id),ss=Object.keys(S.souls).filter(h=>S.souls[h]>0&&HM[h]).sort((a,b)=>b.localeCompare(a));qshow(R,'txtNoHero',!hs.length);qshow(R,'txtNoSoul',!ss.length);qtx(R,'txtNoHero','當前沒有可用的弟子');qtx(R,'txtNoSoul','當前沒有可用的魂魄');
  const add=(h,soul)=>{if(jmPreview(id).L>=M){toast('穴位等級已達上限!');return false}if(soul){const n=JMU.s[h]||0;if(n>=S.souls[h])return false;JMU.s[h]=n+1}else{if(JMU.h.includes(h))return false;JMU.h.push(h)}return true};
@@ -2953,7 +2960,8 @@ function jmuAfter(){const R=document.getElementById('jmu');if(!R||!JMU)return;co
    qtx(d,'txtHeroName',HM[h].n);{const e2=qn(d,'txtHeroName');if(e2)e2.style.color=GCOL[HM[h].r||0]}qshow(d,'mcLing',soul);qshow(d,'mcNum',soul);qshow(d,'txtNum',soul);if(soul)qtx(d,'txtNum',left);
    const f=qn(d,'bgFrame');if(f){const ic=qAdd(d,`<span style="display:block;width:86px;height:86px;${icnStyle(h,86)}"></span>`,qBox(f,15));if(left<=0)ic.style.filter='grayscale(1)';['mcLing','mcNum','txtNum'].forEach(q=>{const e2=qn(d,q);if(e2)d.appendChild(e2)})}
    const st=()=>{clearInterval(JMT);JMT=null};
-   d.addEventListener('touchend',st);d.addEventListener('touchcancel',st);/* 手機長按：放開事件直接綁在按住的元素上（重畫後元素被移除，視窗收不到放開） */d.onmousedown=d.ontouchstart=ev=>{ev.preventDefault();st();if(add(h,soul))keep();if(soul){let k=0;JMT=setInterval(()=>{if(++k<5)return;if(!add(h,soul)){st();return}keep()},100)}}})};
+   d.addEventListener('touchend',st);d.addEventListener('touchcancel',st);/* 手機長按：放開事件直接綁在按住的元素上（重畫後元素被移除，視窗收不到放開） */d.onmousedown=d.ontouchstart=ev=>{ev.preventDefault();st();if(!soul){if(add(h,soul))keep();return}let k=0,n=0;JMT=setInterval(()=>{if(++k<5)return;if(!add(h,soul)){st();return}n++;keep()},100);
+    const rel=()=>{d.removeEventListener('mouseup',rel);d.removeEventListener('touchend',rel);const was=JMT!==null||n===0;st();if(n===0&&was)jmQty(id,h,keep)};d.addEventListener('mouseup',rel);d.addEventListener('touchend',rel)}})};
  const keep=()=>{const sc={};document.querySelectorAll('#jmu .jmlist').forEach(b=>sc[b.dataset.k]=b.scrollTop);render();document.querySelectorAll('#jmu .jmlist').forEach(b=>{if(sc[b.dataset.k])b.scrollTop=sc[b.dataset.k]})};
  list('heroScrollView',hs,false);list('soulScrollView',ss,true);
  pe2(qn(R,'btnDrop')).onclick=()=>{JMU={s:{},h:[]};render()};
