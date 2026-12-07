@@ -456,7 +456,7 @@ nav .bm{white-space:nowrap}
 
 body.mob .dz{margin:0 auto}body.mob .dtabs .dt{min-height:0;height:32px;padding:0}body.mob .dtabs{margin-bottom:2px}body.mob .dhead{padding:2px 6px;min-height:0}body.mob .dhead .dpk{height:50px}body.mob .dhead,body.mob .dhead *{white-space:nowrap}body.mob .dhead{zoom:.78}
 .l36{display:inline-flex;align-items:flex-start;vertical-align:middle}.l36c{position:relative;display:inline-block;flex:none}.l36c>i{position:absolute;display:block}.l36x{font:900 26px 'DFKai-SB','BiauKai','Noto Serif TC','Noto Sans TC',serif;-webkit-text-stroke:4px #fff;paint-order:stroke fill;vertical-align:middle;line-height:1}.dhead .l36n{filter:none!important}
-/* 原作 a_hero_zhuangbei_ui3：按鈕字 fonts/lishu26icn（白色隸書、深色細描邊）；身價／真氣標籤 fonts/lishu（白色隸書）；數值 fonts/fzcuyuan20（白色圓體）；名稱 lishu36A 系列（依品級上色、白描邊） */.dpk span:last-child{font:500 21px "Noto Sans TC",sans-serif!important;color:#fff!important;text-shadow:none!important}.dhead .dpk span:last-child .bm,.dhr2 .dzl .bm{filter:drop-shadow(1px 0 0 #2a1408) drop-shadow(-1px 0 0 #2a1408) drop-shadow(0 1px 0 #2a1408) drop-shadow(0 -1px 0 #2a1408)!important}.dhr2 .dzl b,.dpk span b{color:#fff}.dhead .dn{font-size:26px;margin-left:4px}.dhead .dn b{color:inherit}.dhr2{gap:6px!important;align-items:flex-start!important}.dhr2 .dzv{font:600 22px "Noto Sans TC",sans-serif;color:#fff}.dhr2 .dzl{color:#fff;font-size:22px;font-weight:400;min-width:58px}.dhr2 .cur{width:28px;height:auto}.dhr2 .dzn{margin-left:18px}
+/* 原作 a_hero_zhuangbei_ui3：按鈕字 fonts/lishu26icn（白色隸書、深色細描邊）；身價／真氣標籤 fonts/lishu（白色隸書）；數值 fonts/fzcuyuan20（白色圓體）；名稱 lishu36A 系列（依品級上色、白描邊） */.dpk span:last-child{font:500 21px "Noto Sans TC",sans-serif!important;color:#fff!important;text-shadow:none!important}.dhead .dpk span:last-child .bm,.dhr2 .dzl .bm{filter:drop-shadow(1px 0 0 #2a1408) drop-shadow(-1px 0 0 #2a1408) drop-shadow(0 1px 0 #2a1408) drop-shadow(0 -1px 0 #2a1408)!important}.dhr2 .dzl b,.dpk span b{color:#fff}.dhead .dn{font-size:26px;margin-left:4px}.dhead .dn b{color:inherit}.dhr2{gap:6px!important;align-items:flex-start!important}.dhr2 .dzv{font:600 22px "Noto Sans TC",sans-serif;color:#fff}.dhr2 .dzl{color:#fff;font-size:22px;font-weight:400;min-width:58px}.dhr2 .cur{width:28px;height:auto}.dhr2 .dzn{line-height:0}.dhr2 .dzn .cy{vertical-align:middle;color:#fff!important}.dhr2 .dzn{margin-left:18px}
 
 .ftl{position:fixed;inset:0;z-index:9000;pointer-events:none}
 .ftl .ftm{position:fixed;background:rgba(0,0,0,.55);pointer-events:auto}
@@ -3561,7 +3561,7 @@ function eqTipX(t,x,onRep){const E=IM.eq[t];if(!E)return;qyPop('eqtip',(R,close)
  qtx(R,'txtName',E[0]+(x&&x.tp?' +'+x.tp:''));{const e=qn(R,'txtName');if(e){e.style.color=GCOL[E[2]];e.style.fontSize='26px'}}for(let k=0;k<4;k++)qshow(R,'mcGrade'+GL[k],k===E[2]);
  KJQ.forEach((q,i)=>qshow(R,'mc'+q,x?eqQ(x)===i:q==='Cp'));qtx(R,'txtLevel',(x?x.lv:1)+'級');qtx(R,'txtEquipType',SLN[E[1]]||'');qtx(R,'txtAttrName',ATTR[E[3]]||ANAME[E[3]]||'');qtx(R,'txtAttrValue','+'+(x?eqVal(x):Math.round(b*EQK)));
  qtx(R,'txtMainAttrDesc',`(初始${Math.round(b*EQK)} 成長${Math.round(g*EQK*100)/100})`);qtx(R,'str_ui_444','等    級:');qtx(R,'txtSecAttrTitle','附屬性:');
- {const bn=x?eqBn(x):[];qtx(R,'txtSecAttr1',bn[0]?bnTxt(...bn[0]):'無');qtx(R,'txtSecAttr2',bn[1]?bnTxt(...bn[1]):x?'無':'')}qtx(R,'txtValue',x?eqWorth(x):E[9]);
+ {const bn=x?eqBn(x):[];qtx(R,'txtSecAttr1',bn[0]?bnTxt(...bn[0]):'無');qtx(R,'txtSecAttr2',bn[1]?bnTxt(...bn[1]):x?'無':'')}qtx(R,'txtValue',x?Math.round(eqWorth(x)*insMul()):E[9]);/* 查看論劍前段對手時，裝備身價也照難度倍率縮放 */
  const st=suitTxt(t,hd);qtx(R,'txtDesc',(hd?`裝備於${HM[hd].n}　`:'')+(E[7]||'')+(st?'\n'+st:''));{const d=qn(R,'txtDesc');if(d){d.style.whiteSpace='pre-line';d.classList.add('nobm');if(st)d.style.fontSize='16px';qScrollTxt(d)}}
  {const ic=qn(R,'mcIcon');if(ic){ic.style.background='none';ic.innerHTML=itIco(E[8],86)}}
  qhide(R,'mcSurpriseBg','mcSurprise','btnLeft','btnRight','btnMid','mcReplaceLeft','mcUpgrade','mcSell','mcReplaceMid','mcWear','mcAccept','mcClose','mcGoWear','mcCloseRight','btnZhulian','btnGems','characterLian','spGems');
@@ -5238,6 +5238,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v711','12/07',['修正查看論劍前段對手時，裝備身價比弟子身價還高的問題','弟子詳情的身價、真氣數字改回原作字型，手機上不再超出框外']],
  ['v710','12/07',['修正論劍前段對手：詳情裡每位弟子的身價和上陣身價對不起來']],
  ['v709','12/07',['更新公告標題改為紅底白字，更醒目']],
  ['v708','12/07',['新增「更新公告」：有更新時自動顯示，設置裡也可以隨時查看','有新版本時畫面上方會提示「有新版本，點此更新」']],
@@ -6833,7 +6834,8 @@ function hvWx(id){const o=S.heroes[id];if(!o)return 0;let t=0;const T=QY&&QY.T&&
  try{const H=HM[id],K=H.sid&&D.sk[H.sid];if(K&&K.v)t+=K.v+(K.gv||0)*(tfBase(id)-1)}catch(e){}return t}
 function hvGem(x){let t=0;for(const k of x&&x.gs||[]){const I=k&&IM.gm&&gi(k);if(I)t+=I.val||0}return t}
 function hvSs(id){try{const r=ssOf(id),L=ssS().L;let t=0;for(const k of[r[0],r[1]])if(k&&L[k])t+=ssValue(L[k]);return t}catch(e){return 0}}
-const heroVal=id=>{const v=HM[id].val||[0,0],o=S.heroes[id];let t=v[0]+v[1]*((o?o.lv+(o.tp||0):1)-1);if(o&&o.e)for(const[sl]of SLOTS){const x=o.e[sl]&&eqOf(o.e[sl]);if(x)t+=eqWorth(x)+hvGem(x)}if(o)t+=hvWx(id)+hvSs(id);/* 修正：查看論劍前段電腦掌門陣容時，屬性已照難度倍率縮放，身價也要一起縮放，才會和論劍資訊的上陣身價一致 */if(INSP&&INSP.bo&&INSP.bo.mul)t*=INSP.bo.mul;return Math.round(t)};
+const insMul=()=>INSP&&INSP.bo&&INSP.bo.mul||1;
+const heroVal=id=>{const v=HM[id].val||[0,0],o=S.heroes[id];let t=v[0]+v[1]*((o?o.lv+(o.tp||0):1)-1);if(o&&o.e)for(const[sl]of SLOTS){const x=o.e[sl]&&eqOf(o.e[sl]);if(x)t+=eqWorth(x)+hvGem(x)}if(o)t+=hvWx(id)+hvSs(id);/* 修正：查看論劍前段電腦掌門陣容時，屬性已照難度倍率縮放，身價也要一起縮放，才會和論劍資訊的上陣身價一致 */t*=insMul();return Math.round(t)};
 // 上陣總身價＝上陣弟子身價總和＋目前陣法身價（原作 formations.value＋成長）＋出戰俠女加成換算（本版自訂）
 function teamWorth(){let t=S.team.filter(h=>S.heroes[h]).reduce((a,h)=>a+heroVal(h),0);try{if(S.cfm&&S.fm&&S.fm[S.cfm])t+=fmIv(S.cfm,S.fm[S.cfm].lv)}catch(e){}
  try{const c=S.xv&&S.xv.cur,H=c&&XV().h[c],o=c&&xvS().h[c];if(H&&o&&xvUnlock()&&o.tp>0&&H.tp[o.tp-1])t+=H.tp[o.tp-1][0]}catch(e){}return Math.round(t)}// 身價＝弟子身價＋裝備身價（裝備身價照原作 equips.json：value＋(valueAdded＋突破 valueBonus)×(等級−1)）
@@ -6874,7 +6876,7 @@ function heroDetail(id){const H=HM[id],o=S.heroes[id],r=H.r||0,s=hstT(id),tp=tpI
  const ids=heroOrder(),ix=ids.indexOf(id),prv=ids[(ix-1+ids.length)%ids.length],nxt=ids[(ix+1)%ids.length];
  const tabs=[['xq','xq','詳情'],['yf','t_yf','緣分'],['jm','t_jm','經脈'],['xl','t_xl','修煉'],['nx','t_nx','內修'],['bg','t_bg','閉關']];
  let h=`<div class="dz"><div class="dtabs">${tabs.map(([k,img,t])=>{return`<button class="dt${DTAB===k?' on':''}" data-dtab="${k}"><img src="a/ui/hero/${img}.png${img==='t_nx'?'?v=2':''}" alt="${t}"></button>`}).join('')}<button class="dico" data-dhelp="1"><img src="a/ui/hero/help.png" alt="說明"></button><button class="dico" data-hsel="${id}"><img src="a/ui/hero/close.png" alt="關閉"></button></div>
- <div class="dhead">${gtag(r)}<b class="gn${r} dn l36n" data-l36="${r}">${l36Html(H.n,r)}</b><span class="dsp"></span>${hdBtns(id)}<span class="dsp"></span><span class="dhr dhr2"><span class="dzv"><span class="dzl">身價:</span>${money('gold',heroVal(id))}</span>${(()=>{const t=jlTot(id),u=jlUsed(id);return`<span class="dzv"><span class="dzl">真氣:</span><span class="dzn">${u}/${t}</span></span>`})()}</span></div>`;
+ <div class="dhead">${gtag(r)}<b class="gn${r} dn l36n" data-l36="${r}">${l36Html(H.n,r)}</b><span class="dsp"></span>${hdBtns(id)}<span class="dsp"></span><span class="dhr dhr2"><span class="dzv"><span class="dzl">身價:</span><img class="cur" src="a/ui/hero/yb.png" alt="元寶"><span class="dzn">${cyTxt(String(heroVal(id)))}</span></span>${(()=>{const t=jlTot(id),u=jlUsed(id);return`<span class="dzv"><span class="dzl">真氣:</span><span class="dzn">${cyTxt(u+'/'+t)}</span></span>`})()}</span></div>`;
  if(DHELP)h+=`<p class="dhelp">緣分：符合條件時自動生效（綠字），可在「緣分」頁看條件。上排五格是裝備，下排第一格是天賦絕招，其餘四格可裝備武學。點裝備格可更換。內修（任督二脈）：門派 21 級開放，沖穴花內息、督脈花玄氣，內修副本取得。閉關：門派 32 級、弟子 105 級開放，餵修為道具升階。巔峰屬性按鈕可看連擊、歸元等數值。</p>`;
  if(DTAB==='bg'&&QY)return h+`<div class="dbody bgb">${bgView(id)}</div></div>`;
  if(QY)return h+hdBody(id,prv,nxt)+`</div>`;
