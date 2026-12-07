@@ -5238,6 +5238,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v710','12/07',['修正論劍前段對手：詳情裡每位弟子的身價和上陣身價對不起來']],
  ['v709','12/07',['更新公告標題改為紅底白字，更醒目']],
  ['v708','12/07',['新增「更新公告」：有更新時自動顯示，設置裡也可以隨時查看','有新版本時畫面上方會提示「有新版本，點此更新」']],
  ['v707','12/07',['行囊道具可以丟棄（選擇數量並再次確認）']],
@@ -6832,7 +6833,7 @@ function hvWx(id){const o=S.heroes[id];if(!o)return 0;let t=0;const T=QY&&QY.T&&
  try{const H=HM[id],K=H.sid&&D.sk[H.sid];if(K&&K.v)t+=K.v+(K.gv||0)*(tfBase(id)-1)}catch(e){}return t}
 function hvGem(x){let t=0;for(const k of x&&x.gs||[]){const I=k&&IM.gm&&gi(k);if(I)t+=I.val||0}return t}
 function hvSs(id){try{const r=ssOf(id),L=ssS().L;let t=0;for(const k of[r[0],r[1]])if(k&&L[k])t+=ssValue(L[k]);return t}catch(e){return 0}}
-const heroVal=id=>{const v=HM[id].val||[0,0],o=S.heroes[id];let t=v[0]+v[1]*((o?o.lv+(o.tp||0):1)-1);if(o&&o.e)for(const[sl]of SLOTS){const x=o.e[sl]&&eqOf(o.e[sl]);if(x)t+=eqWorth(x)+hvGem(x)}if(o)t+=hvWx(id)+hvSs(id);return Math.round(t)};
+const heroVal=id=>{const v=HM[id].val||[0,0],o=S.heroes[id];let t=v[0]+v[1]*((o?o.lv+(o.tp||0):1)-1);if(o&&o.e)for(const[sl]of SLOTS){const x=o.e[sl]&&eqOf(o.e[sl]);if(x)t+=eqWorth(x)+hvGem(x)}if(o)t+=hvWx(id)+hvSs(id);/* 修正：查看論劍前段電腦掌門陣容時，屬性已照難度倍率縮放，身價也要一起縮放，才會和論劍資訊的上陣身價一致 */if(INSP&&INSP.bo&&INSP.bo.mul)t*=INSP.bo.mul;return Math.round(t)};
 // 上陣總身價＝上陣弟子身價總和＋目前陣法身價（原作 formations.value＋成長）＋出戰俠女加成換算（本版自訂）
 function teamWorth(){let t=S.team.filter(h=>S.heroes[h]).reduce((a,h)=>a+heroVal(h),0);try{if(S.cfm&&S.fm&&S.fm[S.cfm])t+=fmIv(S.cfm,S.fm[S.cfm].lv)}catch(e){}
  try{const c=S.xv&&S.xv.cur,H=c&&XV().h[c],o=c&&xvS().h[c];if(H&&o&&xvUnlock()&&o.tp>0&&H.tp[o.tp-1])t+=H.tp[o.tp-1][0]}catch(e){}return Math.round(t)}// 身價＝弟子身價＋裝備身價（裝備身價照原作 equips.json：value＋(valueAdded＋突破 valueBonus)×(等級−1)）
