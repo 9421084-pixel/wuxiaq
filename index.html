@@ -115,7 +115,7 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 .aurow .ausw{flex:none;position:relative;width:50px;height:28px;border-radius:14px;background:#a39580;box-shadow:inset 0 1px 4px rgba(0,0,0,.45);transition:background .15s}.aurow .ausw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.55);transition:left .15s}.aurow.on{background:#efe0b4;border-color:#2f917f}.aurow.on .ausw{background:#1f9a6a}.aurow.on .ausw::after{left:25px}
 .augrp{padding:2px 6px 0;text-align:left}.augrp b{display:block;font:900 17px/22px 'Noto Sans TC',sans-serif;color:#3a2410}.augrp small{display:block;font:500 13px/18px 'Noto Sans TC',sans-serif;color:#6a5438}.aurow.chk{padding:7px 14px}.aurow.chk .t small{margin-top:0}.aurow .aucb{flex:none;position:relative;width:24px;height:24px;border-radius:6px;background:#fff8e6;border:2px solid #8a7450;box-sizing:border-box}.aurow.on .aucb{background:#2f917f;border-color:#14594f}.aurow.on .aucb::after{content:'';position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .ausm{padding:4px 12px;text-align:left;line-height:1.7;font-size:16px;color:#3a2a10;max-height:300px;overflow:auto}.ausm p{margin:2px 0}.ausm .aur{font-weight:900;color:#a3261a}.ausm b{color:#1d6a3a}
-.aubar{display:flex;gap:12px;justify-content:center;margin-top:8px}.aubtn2{position:relative;width:139px;height:46px;border:0;background:none;padding:0;cursor:pointer;flex:none}.aubtn2>.qai{position:absolute;left:50%;top:0;transform:translateX(-50%)}.aubtn2>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.aubtn2:active{transform:translateY(1px)}.aucb2{flex:none;position:relative;width:30px;height:30px}.aucb2>.qai,.aucb2>i>.qai{position:absolute;left:0;top:0}.aucb2>i{position:absolute;left:3px;top:-6px}.aubtn{flex:1;max-width:170px;height:46px;border:2px solid #d9b45a;border-radius:10px;background:linear-gradient(#2f917f,#14594f);color:#fff;font:900 19px 'Noto Sans TC',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.4);padding:0}.aubtn.stop{background:linear-gradient(#b8341f,#7a1c10)}.aubtn.sec{background:linear-gradient(#8a7a5a,#5a4a30)}.aubtn:active{transform:translateY(1px)}
+.aubar{display:flex;gap:12px;justify-content:center;margin-top:8px}.upbox{width:640px}.upbox .hin{display:flex;justify-content:center}.upl{max-height:min(380px,calc(calc(100*var(--vh,1vh)) - 200px));overflow-y:auto;padding:4px 6px;font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif}.upv{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid #b8945a;margin-top:8px;color:#7a3a10}.upv b{font-size:18px}.upv span{font-size:13px;color:#8a6a4a}.upl ul{margin:4px 0 2px;padding-left:22px}.upl li{margin:2px 0}.aubtn2{position:relative;width:139px;height:46px;border:0;background:none;padding:0;cursor:pointer;flex:none}.aubtn2>.qai{position:absolute;left:50%;top:0;transform:translateX(-50%)}.aubtn2>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.aubtn2:active{transform:translateY(1px)}.aucb2{flex:none;position:relative;width:30px;height:30px}.aucb2>.qai,.aucb2>i>.qai{position:absolute;left:0;top:0}.aucb2>i{position:absolute;left:3px;top:-6px}.aubtn{flex:1;max-width:170px;height:46px;border:2px solid #d9b45a;border-radius:10px;background:linear-gradient(#2f917f,#14594f);color:#fff;font:900 19px 'Noto Sans TC',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.4);padding:0}.aubtn.stop{background:linear-gradient(#b8341f,#7a1c10)}.aubtn.sec{background:linear-gradient(#8a7a5a,#5a4a30)}.aubtn:active{transform:translateY(1px)}
 
 .bm{display:inline;white-space:normal}.bm b{display:inline-block;position:relative;vertical-align:middle;font-weight:inherit}.bm i{position:absolute;display:block;background:currentColor;-webkit-mask-image:url(a/ui/font/lishu.webp?v=3);mask-image:url(a/ui/font/lishu.webp?v=3);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .bm .bmf{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-weight:700;vertical-align:middle;font-size:.9em;line-height:1}
@@ -5234,6 +5234,38 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
    if(/[()（）.%+\-*?\[\]^$<>{}~!#&_=|\s,，。、:：;；'"`@\\/]/.test(v)){toast('門派名不可含符號或空白');return}if(v===S.sect){toast('名稱沒有變更');return}
    if(!(S.items.ID008>0)){toast('沒有更名令');return}S.items.ID008--;S.sect=v;save();close();toast(`門派已更名為「${v}」`);render()};
   setTimeout(()=>inp.focus(),50)})}
+// ---------- 更新公告＋新版本提示（本版自訂，使用者要求）----------
+// UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
+// 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
+const UPDLOG=[
+ ['v708','12/07',['新增「更新公告」：有更新時自動顯示，設置裡也可以隨時查看','有新版本時畫面上方會提示「有新版本，點此更新」']],
+ ['v707','12/07',['行囊道具可以丟棄（選擇數量並再次確認）']],
+ ['v706','12/06',['新增「自動推關」：關卡畫面右上角，可設定三星才繼續、體力不足自動吃補品（感謝玩家 koilyc 提供）']],
+ ['v705','12/06',['弟子列表排版修正：已出戰印章、陣型小圖、轉生符號不再擋住人物（感謝玩家 koilyc 提供）']],
+ ['v704','12/06',['緣分頁標示「替補上場後開啟」的緣分','修正剛字訣（金剛）、玄字訣（無序）口訣沒有效果']],
+ ['v703','12/06',['替補上場時顯示新開啟的緣分']],
+ ['v702','12/06',['武神丹、驚雷丹可以使用，分別激活第三、第四（驚雷）替補位']],
+ ['v701','12/06',['穴位升級：點魂魄可選擇投入數量，預設一次放到升滿']],
+ ['v700','12/05',['元寶商城上架神速令、內息、玄氣']],
+ ['v699','12/04',['弟子詳情、巔峰屬性詳情改為顯示套上陣法後的數值']],
+ ['v698','12/04',['佈陣的弟子資訊改為顯示套上陣法後的數值']],
+ ['v697','12/04',['改善遊戲越玩越卡的問題','武功、陣法、口訣升級清單變得流暢，點選後不會跳回最上面']],
+ ['v696','12/04',['圖鑑：套裝、專屬裝備每組集滿可領取屬性加成']],
+ ['v695','12/04',['助手新增「圖鑑」分頁：弟子圖鑑、裝備圖鑑、收集獎勵']]];
+const UPDK='wxq_updseen',updNum=v=>+(String(v||'').replace(/\D/g,'')||0);
+function updShow(list,title){if(!list||!list.length)return;const ov=document.createElement('div');ov.className='hiov';ov.style.zIndex=10001;
+ ov.innerHTML=`<div class="hibox nobm upbox"><div class="hin">${gtImg(title||'更新公告',300,null,30)}</div><div class="upl">${list.map(([v,d,L])=>`<div class="upv"><b>${esc(v)}</b><span>${esc(d)}</span></div><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div><div class="aubar"><button class="aubtn2" type="button" data-hiclose="1">${qaImg('btn_01_up',46)}<span>${gtImg('知道了',300,null,22)}</span></button></div></div>`;
+ document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-hiclose]'))ov.remove()}}
+function updOpen(){updShow(UPDLOG.slice(0,15),'更新公告')}
+function updAuto(){const top=UPDLOG[0][0];let seen='';try{seen=localStorage.getItem(UPDK)||''}catch(e){}const mark=()=>{try{localStorage.setItem(UPDK,top)}catch(e){}};
+ if(updNum(seen)>=updNum(top))return true;if(!S||!S.sect)return false;if((cf().lv||0)<3){mark();return true}/* 進入遊戲後才判斷；剛建立的帳號不跳 */
+ if(!QY||busy||ftOn()||document.querySelector('.qypop,.hiov'))return false;mark();updShow(UPDLOG.filter(x=>updNum(x[0])>updNum(seen)).slice(0,15),'更新公告');return true}
+(function updLoop(){let n=0;const t=setInterval(()=>{n++;try{if(updAuto()||n>2400)clearInterval(t)}catch(e){if(n>2400)clearInterval(t)}},1500)})();
+// 新版本提示：遊戲開著時定期檢查；新版接手後在畫面上方出現提示，點一下重新載入
+(function(){if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller;let shown=false;
+ const tip=()=>{if(shown)return;shown=true;const b=document.createElement('button');b.id='updtip';b.type='button';b.className='nobm';b.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:10002;padding:5px 18px;border:2px solid #e8c070;border-radius:9px;background:radial-gradient(ellipse at 50% 35%,#5ac07a,#1f7a3a 70%,#0c4a1c);box-shadow:inset 0 0 0 2px #0a3a14,0 2px 8px rgba(0,0,0,.5);cursor:pointer;line-height:0';b.innerHTML=gtImg('有新版本，點此更新',300,null,22);b.onclick=()=>{try{save()}catch(e){}location.reload()};document.body.appendChild(b)};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)tip()});window.updTipShow=tip;
+ const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});setInterval(chk,10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 // 兌換碼（本版自訂）：每個兌換碼每份存檔限用一次，紀錄在 S.cdk
 const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]}};
 function openCdk(){if(!QY){qyLoad().then(openCdk);return}
@@ -8053,6 +8085,7 @@ function openSettings(){if(!QY){qyLoad().then(openSettings).catch(()=>openSettin
   
   on('btnCdkey',()=>{if(!ftOn()||!ftCanSkip()){saveExport();return}ftSkip();upd()});
   /* 兌換碼（本版自訂：原版兌換碼按鈕的位置已改為匯出存檔，這裡在標題列右側另放一顆，樣式仿「重置帳號」） */{const cb=qAdd(R,'<button style="width:100%;height:100%;border:2px solid #d9a85a;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#f07a40,#b3321a 70%,#7a1c0c);box-shadow:inset 0 0 0 2px #5a1608;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">'+gtImg('兌換碼',300,null,27)+'</button>',{l:752,t:6,w:132,h:62});cb.style.pointerEvents='auto';cb.querySelector('button').onclick=()=>{close();openCdk()}}
+  /* 更新公告（本版自訂）：標題列左側「重置帳號」旁 */{const ub=qAdd(R,'<button style="width:100%;height:100%;border:2px solid #d9c85a;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#5ac07a,#1f7a3a 70%,#0c4a1c);box-shadow:inset 0 0 0 2px #0a3a14;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">'+gtImg('更新公告',300,null,22)+'</button>',{l:146,t:6,w:132,h:62});ub.style.pointerEvents='auto';ub.querySelector('button').onclick=()=>{close();updOpen()}}
   on('btnReset',()=>{askYes('確定清除全部進度，重新開始？').then(ok=>{if(!ok)return;ftMarkReset();try{localStorage.removeItem(KEY)}catch(e){}IDB.del();S=load();last=null;tab=0;close();render()})});
   bmApply(R)})}
 function openSettings0(){const ov=document.createElement('div');ov.className='hiov';ov.innerHTML=`<div class="hibox sm"><div class="hin">設置</div><img class="hijs" src="a/ui/hi/fix_bg_tip_jinshutiao.png" alt=""><div class="hset">${window.__NOIMP?'':'<button data-s="gm">匯入進度（開發用）</button>'}<button data-s="spd">戰鬥速度：${SPD>1?'加速 ×'+SPD:'正常'}</button>${ftOn()&&ftCanSkip()?'<button data-s="ft">關閉新手教學</button>':''}<button data-s="rs" class="dang">重新開始（清除存檔）</button></div><button class="hiclose" data-hiclose="1"><img src="a/ui/hi/art_font_guanbi.png" alt="關閉"></button></div>`;document.body.appendChild(ov);bmApply(ov);
