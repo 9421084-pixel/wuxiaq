@@ -5242,6 +5242,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v717','12/09',['戰鬥畫面比照官服：絕招橫幅移到陣容上方並變細，出招角色看得到','上方資訊列（名稱、出戰、回合數、頭像）縮小，「戰鬥回合」字樣位置上移']],
  ['v716','12/08',['不敗神話元神兌換新增周瑜、小喬、孫策、大喬（元神 250 萬＋銀兩 500 萬，各限一次）','不敗神話每場獲得的元神減半']],
  ['v715','12/08',['新兵器譜：上官幫主、飛刀醉俠、白髮異人、快劍客換上官服後期新版動畫（待機光環、起手、出招、內功特效）','這四人出絕招時，會先播完起手動作再出招']],
  ['v714','12/08',['修正修煉介面放大鏡「屬性加成」顯示的是修煉次數而不是實際加成，現在跟弟子詳情的修煉頁數值一致']],
@@ -6265,7 +6266,8 @@ function fxDraw(c,f,t){const age=t-f.t;if(age<0)return;
  else if(f.k===3){const DUR=1100,p=age/DUR;if(p>=1){f.end=1;return}const K=SKF;if(!K)return;
   // 原作 ui_combat_bigface_ltr／rtl：雙方用同一條橫幅（不翻轉、不變色）；約 0.9 秒後整條往施招方向（我方往右、敵方往左）0.1 秒滑出畫面
   const ox=age>1000?(f.side?-1:1)*1300*Math.min(1,(age-1000)/100):0;c.save();c.translate(ox,0);
-  const ia=p<.12?p/.12:1,cy=CH*.47,bh=118,band=img('a/ui/sk/band.jpg'),hl=img('a/ui/sk/hline.jpg'),tp=img('a/ui/sk/tp.jpg'),pa=img('a/ui/sk/pa.jpg');
+  /* 使用者比對官服影片：橫幅在陣容上方（官服約畫面 36% 高度），原本 0.47 會擋住出招角色，改 0.34 */
+  const ia=p<.12?p/.12:1,cy=CH*.34,bh=100,/* 官服橫幅較細（原 118） */band=img('a/ui/sk/band.jpg'),hl=img('a/ui/sk/hline.jpg'),tp=img('a/ui/sk/tp.jpg'),pa=img('a/ui/sk/pa.jpg');
   c.save();c.globalAlpha=ia;c.fillStyle='#000';c.fillRect(0,cy-bh/2,CW,bh);c.restore();
   c.save();c.globalAlpha=ia;c.globalCompositeOperation='lighter';
   const sx=1,bi=Math.floor(age/30)%K.b[2];c.translate(CW/2,cy);c.scale(sx,1);
@@ -6363,7 +6365,7 @@ function storyBubbles(lines,done){const Z=SC;if(!Z||!lines.length){done();return
  if(R){R.st='idle';R.ts=now();R.hpr=1}
  let tm=null;const B=Z.sb={lines,i:0,t:now(),L,R,next:()=>{clearTimeout(tm);B.i++;B.t=now();if(B.i>=lines.length){Z.sb=null;done()}else tm=setTimeout(B.next,3000)}};tm=setTimeout(B.next,3000)}
 function drawTitle(c,Z,t){if(Z.tt==null)return;const e=t-Z.tt;if(e<0)return;const im=img('a/ui/fight/round.png');if(!im.complete||!im.naturalWidth)return;
- const q=e<500?0:Math.min(1,(e-500)/300),k=q*q*(3-2*q),pop=e<120?1.25-.25*e/120:1,sc=(1.45+(.85-1.45)*k)*pop,y=205+(126-205)*k,a=Math.min(1,e/80);
+ const q=e<500?0:Math.min(1,(e-500)/300),k=q*q*(3-2*q),pop=e<120?1.25-.25*e/120:1,sc=(1.45+(.8-1.45)*k)*pop,y=205+(98-205)*k/* 配合上方資訊列縮小，停留位置照官服往上（原 126、0.85 倍） */,a=Math.min(1,e/80);
  c.save();c.globalAlpha=a;if(q<1){const la=(1-q)*a;c.globalAlpha=la;const g=(x0,x1)=>{const gr=c.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.95)');return gr};
   c.fillStyle=g(0,CW/2-150);c.fillRect(0,y+16,CW/2-150,3);c.fillStyle=g(CW,CW/2+150);c.fillRect(CW/2+150,y+16,CW/2-150,3);c.globalAlpha=a}
  c.translate(CW/2,y);c.scale(sc,sc);if(Z.round>5)c.drawImage(im,0,91,187,65,-94*1.2,-33*1.2,187*1.2,65*1.2);else c.drawImage(im,0,0,252,91,-126,-45,252,91);c.restore()}
@@ -6406,6 +6408,7 @@ function ctlClick(e){if(SC&&SC.sb){SC.sb.next();return}const cv=e.currentTarget,
  const k=CTL.sk;if(busy&&canSkip()&&x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h){CTL.pk=k;CTL.pt=performance.now();sfx('button');setTimeout(()=>{SKIP=true},150)}}
 function drawHUD(c,Z,t){const I=n=>img('a/ui/fight/'+n+'.png'),ok=(...a)=>a.every(i=>i.complete&&i.naturalWidth);const P=I('plate'),B=I('bar'),R=I('ring'),Q=I('ball'),NB=I('nb'),NF=I('nbf'),CZ=I('czh'),AR=I('arr');
  if(!ok(P,B,R,Q,NB,NF,CZ,AR))return;const cx=CW/2,mm=Z.meta;
+ /* 使用者比對官服影片：官服上方資訊列（名稱、出戰、回合數圓盤、頭像）約為本版 75%，以畫面上緣中央為基準整組縮小 */c.save();c.translate(cx,0);c.scale(HUDK,HUDK);c.translate(-cx,0);
  [0,1].forEach(sd=>{c.save();if(sd){c.translate(CW,0);c.scale(-1,1)}c.drawImage(P,cx-80-300,2,300,42);c.drawImage(B,cx-80-262,44,262,32);c.restore();
   const al=Z.m.filter(o=>o.side===sd&&!o.hide),live=al.filter(o=>o.hpr>0&&o.st!=='dead').length,bx=sd?cx+86:cx-86-112;
   txt(c,(sd?mm.r:mm.l)||'',sd?cx+80+150:cx-80-150,24,19,'#5a2a12','center','#f6e7c4',3);
@@ -6417,7 +6420,8 @@ function drawHUD(c,Z,t){const I=n=>img('a/ui/fight/'+n+'.png'),ok=(...a)=>a.ever
    c.lineWidth=5;c.strokeStyle=gc;c.strokeRect(px+2,py+2,92,92);c.lineWidth=2;c.strokeStyle='#e8c870';c.strokeRect(px-1,py-1,98,98);
    txt(c,L.u.name,px+48,py-14+0,17,gc,'center','#fff6dc',4);c.drawImage(AR,px+30,py+100,36,30)}});
  c.drawImage(R,cx-80,0,160,88);c.drawImage(Q,cx-62,8,124,68);const tot=Z.b&&Z.b.steps&&Z.b.steps.length?Z.b.steps[Z.b.steps.length-1].r+1:1;
- txt(c,'回合數',cx,28,17,'#fff6dc','center','#7a2a08',4);{const rd=Z.round||1;txt(c,rd>5?'決戰':`${6-rd}/5`,cx,52,20,'#fff','center','#7a2a08',4)}}
+ txt(c,'回合數',cx,28,17,'#fff6dc','center','#7a2a08',4);{const rd=Z.round||1;txt(c,rd>5?'決戰':`${6-rd}/5`,cx,52,20,'#fff','center','#7a2a08',4)}c.restore()}
+const HUDK=.75;
 const now=()=>ACL,ST=(f,ms)=>{const z=SC;return setTimeout(()=>{if(z&&SC&&SC!==z&&SC.b!==z.b)return;f()},ms/(SPD*BSP))};// 場景已換成另一場戰鬥時，舊戰鬥排定的動畫不再執行
 function lunge(a,t,an){a.st='atk';a.ts=now();a.tg=t;a.an=an||null}
 // 原作化解：受擊者播 Resist 動作（內力動作最後一格，0.7 秒）＋ ui_Heal6 光效＋化解音效
