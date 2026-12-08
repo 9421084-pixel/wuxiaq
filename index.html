@@ -4103,7 +4103,7 @@ function bbTick(){if(!S||!S.sect||!QY)return;const B=bbS(),t=Date.now();let b=B.
 function bbSettle(b,st){const B=bbS();b.st=st;const end=st==='killed'?b.kt:b.sp+BBC.dur,L=bbRank(b,end),TY=BBC.TY,TS=BBC.TS,kd=1,DT=Math.max(b.max,L.reduce((a,x)=>a+x.d,0));
  const top=L.map((x,i)=>({n:x.n,d:x.d,me:x.me,b:Math.floor(TY*x.d/DT)+(i<10?Math.floor(BBC.ext[i][0]*TY):0)}));let kb=0;if(b.kill)kb=Math.floor(.11*TY);
  const r={sp:b.sp,tid:b.tid,max:b.max,st,top:top.slice(0,10),kill:b.kill?{n:b.kill.n,b:(top.find(x=>x.n===b.kill.n)||{b:0}).b+kb}:null,shown:0};
- if(b.md>0){const me=b.me,i=top.findIndex(x=>x.me);let ys=Math.floor(TY*b.md/DT);if(me.n>=3)ys=Math.max(ys,Math.floor(TY*.002));ys*=kd;let sw=0;const YSK=.6;if(i>=0&&i<10){ys+=Math.floor(BBC.ext[i][0]*TY);sw+=Math.floor(BBC.ext[i][1]*TS)}
+ if(b.md>0){const me=b.me,i=top.findIndex(x=>x.me);let ys=Math.floor(TY*b.md/DT);if(me.n>=3)ys=Math.max(ys,Math.floor(TY*.002));ys*=kd;let sw=0;const YSK=.3;/* 使用者指定：元神再減半（原 0.6） */if(i>=0&&i<10){ys+=Math.floor(BBC.ext[i][0]*TY);sw+=Math.floor(BBC.ext[i][1]*TS)}
   const usw=Math.floor(Math.min(me.used*1e-4,.1)*TS),out=[];if(b.kill&&b.kill.me){ys+=kb;sw+=Math.floor(.05*TS);bbDrop(out)}
   ys=Math.floor(ys*YSK);B.ys+=ys;S.sw=(S.sw||0)+sw+usw;Object.assign(r,{md:b.md,rank:i,ys,sw:sw+me.sw,usw,items:out})}else r.shown=1;
  if(st==='killed')B.k[b.tid]=(B.k[b.tid]||0)+1;else B.k[b.tid]=Math.max(0,(B.k[b.tid]||0)-1);B.res0=B.res&&B.res.sp!==r.sp?B.res:B.res0;B.res=r;save()}
@@ -4219,10 +4219,12 @@ function bbLastPop(r){qyPop('cl_last',(R,close)=>{pe2(qn(R,'btnClose')).onclick=
 const YSS=[['Soulstore19','IM001',100000,1000,9,0,2,10,12],['Soulstore1','ID010',1,1000,9,0,2,5,24],['Soulstore2','ID005',1,3000,9,0,2,1,72],['Soulstore3','ID006',1,3000,9,0,2,1,72],['Soulstore4','IM004',6000,5000,9,0,2,10,24],
  ['Soulstore5','ID011',1,3800,9,0,2,3,24],['Soulstore6','ID004',1,3000,9,0,2,1,24],['Soulstore7','FB107',1,120000,15,0,3,1,0],['Soulstore8','SA007',1,360000,15,0,2,1,336],['Soulstore9','EC119',1,60000,12,0,3,1,0],
  ['Soulstore10','EB327',1,380000,15,0,3,1,0],['Soulstore11','EB432',1,350000,15,0,3,1,0],['Soulstore12','EB126',1,450000,15,0,3,1,0],['Soulstore13','EA900',1,1200000,20,2,2,1,2160],['Soulstore14','EA901',1,960000,20,2,2,1,2160],
- ['Soulstore15','EA903',1,930000,20,2,2,1,2160],['Soulstore16','EA904',1,1440000,20,2,2,1,2160],['Soulstore17','EA902',1,1800000,20,2,2,1,2160],['Soulstore18','EA141',1,1584000,20,6,1,500,0]];
+ ['Soulstore15','EA903',1,930000,20,2,2,1,2160],['Soulstore16','EA904',1,1440000,20,2,2,1,2160],['Soulstore17','EA902',1,1800000,20,2,2,1,2160],['Soulstore18','EA141',1,1584000,20,6,1,500,0],
+ // 本版自訂（使用者指定）：三國四人放進元神兌換，元神 250 萬＋銀兩 500 萬，每人限兌換一次；第 10 欄為銀兩
+ ['Soulstore20','HA335',1,2500000,9,0,3,1,0,5000000],['Soulstore21','HA336',1,2500000,9,0,3,1,0,5000000],['Soulstore22','HA337',1,2500000,9,0,3,1,0,5000000],['Soulstore23','HA338',1,2500000,9,0,3,1,0,5000000]];
 const FSN=2889779,FSP=['HA052','HA057','HA063'];
 // 原作 BonusUtil.soulstoreItemStatus：1 可買、0 售完、-1 等級不足、-2 VIP 不足、-3 冷卻中
-function ysSt(x){const B=bbS(),r=B.ss[x[0]];if(x[6]===1){if((B.gss[x[0]]||0)>=x[7]||r)return 0}else if(x[6]===2){if(r&&r.cd>Date.now())return-3}else if(x[6]===3){if(r&&r.num>=x[7])return 0}if(qyLv()<x[4])return-1;if(vipLv()<x[5])return-2;return 1}
+function ysSt(x){const B=bbS(),r=B.ss[x[0]];if(HM[x[1]]&&S.heroes[x[1]])return 0;if(x[6]===1){if((B.gss[x[0]]||0)>=x[7]||r)return 0}else if(x[6]===2){if(r&&r.cd>Date.now())return-3}else if(x[6]===3){if(r&&r.num>=x[7])return 0}if(qyLv()<x[4])return-1;if(vipLv()<x[5])return-2;return 1}
 function ysView(R){clearInterval(BBT);const B=bbS();R.innerHTML=QY.L.ys_ui;pe2(qn(R,'btnClose')).onclick=()=>{YSV=false;render()};pe2(qn(R,'btnBack')).onclick=()=>{YSV=false;render()};
  qtx(R,'txtYuanshenNum',bbFmt(B.ys));const fb=qn(R,'btnFengshen'),ib=qn(R,'btnItem');pe2(fb).onclick=()=>{YST=1;render()};pe2(ib).onclick=()=>{YST=2;YSP=0;render()};
  [[fb,YST===1],[ib,YST===2]].forEach(([e,on])=>{if(e)e.style.filter=on?'none':'brightness(.6)'});
@@ -4233,19 +4235,20 @@ function ysView(R){clearInterval(BBT);const B=bbS();R.innerHTML=QY.L.ys_ui;pe2(q
   [[-1,'‹',8],[1,'›',912]].forEach(([d,c,l])=>{const a=qAdd(R,`<button class="bbpg nobm">${c}</button>`,{l,t:300,w:40,h:90});a.style.pointerEvents='auto';a.querySelector('button').onclick=()=>{YSP=(YSP+d+pages)%pages;render()}});
   let wl=0;sc.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-wl<350)return;wl=t;const d=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)>0?1:-1;YSP=(YSP+d+pages)%pages;render()},{passive:false});let sx=null;sc.addEventListener('pointerdown',e=>{sx=e.clientX});sc.addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>60){YSP=(YSP+(e.clientX<sx?1:-1)+pages)%pages;render()}sx=null})}
  bmApply(R);layoutScl()}
-function ysName(t){return t==='IM001'?'銀兩':t==='IM004'?'聲望':IM.it[t]?IM.it[t][0]:IM.eq[t]?IM.eq[t][0]:IM.wx[t]?IM.wx[t][0]:IM.fm[t]?IM.fm[t][0]:t}
-function ysGrade(t){return IM.it[t]?IM.it[t][1]:IM.eq[t]?IM.eq[t][2]:IM.wx[t]?IM.wx[t][1]:IM.fm[t]?IM.fm[t][1]:3}
+function ysName(t){return HM[t]?HM[t].n:t==='IM001'?'銀兩':t==='IM004'?'聲望':IM.it[t]?IM.it[t][0]:IM.eq[t]?IM.eq[t][0]:IM.wx[t]?IM.wx[t][0]:IM.fm[t]?IM.fm[t][0]:t}
+function ysGrade(t){return HM[t]?HM[t].r:IM.it[t]?IM.it[t][1]:IM.eq[t]?IM.eq[t][2]:IM.wx[t]?IM.wx[t][1]:IM.fm[t]?IM.fm[t][1]:3}
 function ysSlot(sc,x,i){const B=bbS(),[id,t,num,cost,nl,nv,ty,tot,cdh]=x,st=ysSt(x),r=B.ss[id];const d=document.createElement('div');d.className='qa';d.style.cssText=`left:${i*240}px;top:0;width:240px;height:520px`;
  d.innerHTML=`<div class="qa" style="left:0;top:-121px;width:240px;height:640px">${QY.L.ys_node}</div>`;sc.appendChild(d);const N=d.firstChild;
  qtx(N,'txtName',ysName(t));{const e=qn(N,'txtName');if(e)e.style.color=L36C[ysGrade(t)]||'#fff'}qIcon(N,'mcIcon',t==='IM004'?qaImg('IM004_icn',86):vipIco(t));qtx(N,'txtNum',num>1?`x${num}`:'');
  qtx(N,'txtDuihuanDes',ty===1?`全服${tot-(B.gss[id]||0)}`:ty===2?`可兌換${tot-((r&&r.cd>Date.now()?tot:r?r.num:0))}/${tot}次`:`可兌換${tot-(r?r.num:0)}次`);
- qtx(N,'txtNeedYuanshen',bbFmt(cost));qtx(N,'txtdesc',(IM.it[t]&&IM.it[t][3])||'需要花費元神兌換該物品');{const e=qn(N,'txtdesc');if(e){e.classList.add('nobm');e.style.whiteSpace='normal'}}
+ const sv=x[9]||0,isH=!!HM[t];qtx(N,'txtNeedYuanshen',bbFmt(cost));qtx(N,'txtdesc',isH?`可獲得甲級弟子${HM[t].n}（已擁有則無法兌換）`:(IM.it[t]&&IM.it[t][3])||'需要花費元神兌換該物品');
+ if(sv){const e=qn(N,'txtNeedYuanshen'),y=(e?parseFloat(e.style.top)||438:438)+24;{const dd=qn(N,'txtdesc');if(dd)dd.style.top=((parseFloat(dd.style.top)||0)+24)+'px'}qAdd(N,`<div class="nobm" style="display:flex;align-items:center;justify-content:center;gap:4px;font:700 18px sans-serif;color:#3a2210">＋${qaImg('IM001_icn',26)}${bbFmt(sv)}</div>`,{l:0,t:y,w:240,h:28})}{const e=qn(N,'txtdesc');if(e){e.classList.add('nobm');e.style.whiteSpace='normal'}}
  qshow(N,'txtCd',st===-3);qshow(N,'str_after_exchange',st===-3);qshow(N,'txtDuihuanDes',st!==-3);if(st===-3){qtx(N,'txtCd',bbCd(r.cd-Date.now()));qtx(N,'str_after_exchange','後可兌換')}
- qshow(N,'str_charged',st===0);qtx(N,'str_charged','已售完');qshow(N,'str_ui_102',st===-1||st===-2);qshow(N,'txtChiefLevel',st===-1||st===-2);qshow(N,'str_level_can_exchange',st===-1||st===-2);
+ qshow(N,'str_charged',st===0);qtx(N,'str_charged',isH&&S.heroes[t]?'已擁有':'已售完');qshow(N,'str_ui_102',st===-1||st===-2);qshow(N,'txtChiefLevel',st===-1||st===-2);qshow(N,'str_level_can_exchange',st===-1||st===-2);
  if(st===-1){qtx(N,'str_ui_102','掌門');qtx(N,'txtChiefLevel',nl);qtx(N,'str_level_can_exchange','級可兌換')}if(st===-2){qtx(N,'str_ui_102','VIP');qtx(N,'txtChiefLevel',nv);qtx(N,'str_level_can_exchange','可兌換')}
- qshow(N,'btnBuy',st===1||st===-3);qshow(N,'mcCharge',st===1||st===-3);const bb=qn(N,'btnBuy');if(bb){pe2(bb);if(st!==1)bb.style.filter='grayscale(1)';bb.onclick=()=>{if(st!==1)return;if(B.ys<cost){toast('元神不足');return}ysBuy(x)}}
- {const ic=qn(N,'mcIcon'),f=qn(N,'mcFind');[ic&&ic._ov,f].forEach(e=>{if(e){pe2(e).onclick=ev=>{ev.stopPropagation();dropTip(t)};if(e===f)N.appendChild(f)}})}}
-function ysBuy(x){const B=bbS(),[id,t,num,cost,,,ty,tot,cdh]=x;B.ys-=cost;const r=B.ss[id]||(B.ss[id]={num:0,cd:0});if(r.cd&&r.cd<=Date.now()){r.num=0;r.cd=0}r.num++;if(ty===1)B.gss[id]=(B.gss[id]||0)+1;if(ty===2&&r.num>=tot){r.cd=Date.now()+cdh*36e5;r.num=0}
+ qshow(N,'btnBuy',st===1||st===-3);qshow(N,'mcCharge',st===1||st===-3);const bb=qn(N,'btnBuy');if(bb){pe2(bb);if(st!==1)bb.style.filter='grayscale(1)';bb.onclick=()=>{if(st!==1)return;if(B.ys<cost){toast('元神不足');return}if(sv&&(S.silver||0)<sv){toast('銀兩不足');return}ysBuy(x)}}
+ {const ic=qn(N,'mcIcon'),f=qn(N,'mcFind');[ic&&ic._ov,f].forEach(e=>{if(e){pe2(e).onclick=ev=>{ev.stopPropagation();if(isH){const H=HM[t];itemTip(t,{I:[H.n,H.r||0,H.d||'',`花費元神 ${bbFmt(cost)} 及銀兩 ${bbFmt(sv)} 可兌換弟子${H.n}`,-1],ty:'弟子',have:S.heroes[t]?1:0,ico:`<span style="display:block;width:86px;height:86px;${icnStyle(t,86)}"></span>`})}else dropTip(t)};if(e===f)N.appendChild(f)}})}}
+function ysBuy(x){const B=bbS(),[id,t,num,cost,,,ty,tot,cdh,sv]=x;B.ys-=cost;if(sv)S.silver-=sv;const r=B.ss[id]||(B.ss[id]={num:0,cd:0});if(r.cd&&r.cd<=Date.now()){r.num=0;r.cd=0}r.num++;if(ty===1)B.gss[id]=(B.gss[id]||0)+1;if(ty===2&&r.num>=tot){r.cd=Date.now()+cdh*36e5;r.num=0}
  const out=[];giveDrop(t,num,out);save();toast('兌換成功');render()}
 // 封神台（a_fengshentai_ui／a_fengshen_pop／a_fengshentai_tip）
 let FSMODE=0;function fsView(R,nf){if(!nf)return;nf.style.pointerEvents='auto';const B=bbS(),pool=FSP.filter(h=>!S.heroes[h]);nf.innerHTML=`<div class="qa" style="left:-3px;top:-78px;width:960px;height:640px">${QY.L.fs_ui}</div>`;const N=nf.firstChild;
@@ -5239,6 +5242,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v716','12/08',['不敗神話元神兌換新增周瑜、小喬、孫策、大喬（元神 250 萬＋銀兩 500 萬，各限一次）','不敗神話每場獲得的元神減半']],
  ['v715','12/08',['新兵器譜：上官幫主、飛刀醉俠、白髮異人、快劍客換上官服後期新版動畫（待機光環、起手、出招、內功特效）','這四人出絕招時，會先播完起手動作再出招']],
  ['v714','12/08',['修正修煉介面放大鏡「屬性加成」顯示的是修煉次數而不是實際加成，現在跟弟子詳情的修煉頁數值一致']],
  ['v713','12/08',['裝備欄、行囊操作變順：畫面外的卡片等捲到附近才建立，裝備越多改善越明顯','遊戲字型轉換改成一次讀完再換字，所有畫面切換都會快一些']],
