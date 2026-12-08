@@ -2927,7 +2927,8 @@ function xlResult(){const L=XLLAST;if(!L)return;const I=D.xl.it[L.t],ok=L.hits>0
   pe2(qn(R,'btnOK')).onclick=()=>{close();const g=XLG();if(g.s.every(v=>v)){xlgNew(0);save();toast('三項修煉已完成，自動刷新修煉內容')}render()}})}
 function xlDetail(id){const o=S.heroes[id],P=o.xl||{};qyPop('xu3',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;qtx(R,'txtTitle','屬性加成');{const T=document.createElement('div');T.innerHTML=QY.L.bg_tt1;const nb=[...T.querySelectorAll('div.qa')].find(e=>e.style.top==='129px'&&e.style.height==='39px'),ob=[...R.querySelectorAll('div.qa')].find(e=>e.style.top==='130px'&&e.style.height==='46px');if(nb&&ob)ob.replaceWith(nb);const t=qn(R,'txtTitle');if(t){t.style.left='480px';t.style.top='154px'}}{const bx=[...R.querySelectorAll('.qa')].find(e=>e.style.left==='204px'&&e.style.top==='374px');if(bx)bx.style.top='365px';R.querySelectorAll('[data-n^=txtSkill_],[data-n^=txtAbsorb_]').forEach(e=>e.style.top=(parseFloat(e.style.top)-9)+'px')}
  const N={Hp:'hp',Ap:'ap',Mp:'mp',Dex:'dex',Dp:'dp',Hr:'hr',Dr:'dr',Chr:'chr',Crr:'crr',Cm:'cm',Skill_Add_Rate:'skill_add_rate',Skill_Add_Ap:'skill_add_ap',Absorb_Add_Rate:'absorb_add_rate',Absorb_Add_Dp:'absorb_add_dp',Absorb_Del_Rate:'absorb_del_rate',Absorb_Del_Dp:'absorb_del_dp'};
- for(const[n,k]of Object.entries(N)){const v=P[k]||0,c=v>0?'rgb(35,156,60)':'rgb(34,34,34)';qtx(R,'txt'+n,(ANAME[k]||(RDX[k]&&RDX[k][0])||k)+':');qtx(R,'txt'+n+'Val',k.startsWith('absorb_del')?`-${v}%`:['skill_add_rate','absorb_add_rate','absorb_add_dp'].includes(k)?`+${v}%`:`+${v}`);[n,n+'Val'].forEach(q=>{const e=qn(R,'txt'+q);if(e)e.style.color=c})}})}
+ /* 使用者回報：這裡原本顯示的是修煉成功次數，不是實際加成；改成跟弟子詳情修煉頁同一套數值（含上限） */const xb=xlBonus(id);
+ for(const[n,k]of Object.entries(N)){const v=Math.round((xb[k]||0)*(FLAT.includes(k)?XLFD:1)),c=v>0?'rgb(35,156,60)':'rgb(34,34,34)';qtx(R,'txt'+n,(ANAME[k]||(RDX[k]&&RDX[k][0])||k)+':');qtx(R,'txt'+n+'Val',k.startsWith('absorb_del')?`-${v}%`:['skill_add_rate','absorb_add_rate','absorb_add_dp'].includes(k)?`+${v}%`:`+${v}`);[n,n+'Val'].forEach(q=>{const e=qn(R,'txt'+q);if(e)e.style.color=c})}})}
 // 心情藥（UseHeartDrugView）與成功率藥（UseWuxingDrugView）
 function xlDrug(kind,id){const o=S.heroes[id],L=kind==='h'?['ID080','ID023']:['ID012','ID011'],lay=kind==='h'?'xuxt':'xuhf';
  qyPop(lay,(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;const fill=()=>{if(kind==='h'){qtx(R,'txtTitle','恢復心情狀態');const h=Math.round(xlHeart(o));qtx(R,'txtCurStatus','當前心情狀態：');qtx(R,'txtCurStatusVal',h);qtx(R,'txtEfxDesc','需先將弟子心情恢復至天人合一！');
@@ -5238,6 +5239,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v714','12/08',['修正修煉介面放大鏡「屬性加成」顯示的是修煉次數而不是實際加成，現在跟弟子詳情的修煉頁數值一致']],
  ['v713','12/08',['裝備欄、行囊操作變順：畫面外的卡片等捲到附近才建立，裝備越多改善越明顯','遊戲字型轉換改成一次讀完再換字，所有畫面切換都會快一些']],
  ['v712','12/08',['修正鑄鏈室無法選擇第一顆以外的鑄鏈石','選擇鑄鏈石後清單不再跳回最上面']],
  ['v711','12/07',['修正查看論劍前段對手時，裝備身價比弟子身價還高的問題','弟子詳情的身價、真氣數字改回原作字型，手機上不再超出框外']],
