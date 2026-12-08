@@ -2723,7 +2723,7 @@ function zlPage(pg,x,i){const s=zlS(x)[i],P=ZLT().p[s.z];
  qhide(pg,...all);const sh=(...k)=>k.forEach(n=>qshow(pg,n,1));
  if(s.l){const c=ZLT().cost[String(IM.eq[x.t][2]+1)]||[0,10,20];sh('btnOpen','txtOpen','labelSeatLock','labelOpenNeed','iconYuanbao','txtOpenCost','titleMiddle');qtx(pg,'titleMiddle',ZSEAT[i]);qtx(pg,'labelSeatLock','此鎖鏈位暫未開啟');qtx(pg,'labelOpenNeed','開啟此鑄鏈位需要消耗元寶');qtx(pg,'txtOpenCost',c[i]);
   pe2(qn(pg,'btnOpen')).onclick=async()=>{if(!(await askYes(`將花費${c[i]}元寶開啟此鎖鏈位，請確認！`)))return;if((S.gold||0)<c[i]){toast('元寶不足');return}vipPay(c[i]);s.l=0;save();render()};return}
- const go=()=>zlRoom(x,i,'c');
+ const go=()=>{ZLSCR=0;zlRoom(x,i,'c')};
  if(!s.z){sh('btnZhulian','txtZhulian','titleMiddle','txtTipZhulian');qtx(pg,'titleMiddle',ZSEAT[i]);qtx(pg,'txtTipZhulian','點擊鑄鏈可獲得鎖鏈效果與鑄鏈效果');pe2(qn(pg,'btnZhulian')).onclick=go;return}
  sh('lianjieshuxingBg','fujiashuxingBg','btnZhulian','txtZhulian','title_1','title_2','labelConnectProp','labelActiveProp','valueConnectProp','valueActiveProp','txtNeedHead','txtEquipName_1','yu','txtEquipName_2','labelNeedTil','txtConnectRange','fujiashuxingTxt','mcGrade'+'?DCBA'[P[1]]);
  const act=zlAct(x,s);qshow(pg,act?'mcGood':'mcNotGood',1);
@@ -2733,7 +2733,7 @@ function zlPage(pg,x,i){const s=zlS(x)[i],P=ZLT().p[s.z];
  const gp=qn(pg,'mcGradeP');if(gp){gp.style.display='';const q=zlQ(s);['Jp','Sp','Zp','Xp','Cp'].forEach((k,j)=>qshow(gp,'mc'+k,j===q))}
  pe2(qn(pg,'btnZhulian')).onclick=go}
 // 鑄鏈室（鑄鏈／修正）
-let ZLSEL=null;
+let ZLSEL=null,ZLSCR=0;
 function zlRoom(x,i,tab){const s=zlS(x)[i];
  qyPop('zl_ui2',(R,close)=>{const P=()=>ZLT().p[s.z],again=t=>{close();zlRoom(x,i,t)},done=()=>{close();render()};
   pe2(qn(R,'btnBack')).onclick=done;pe2(qn(R,'btnClose')).onclick=done;
@@ -2758,10 +2758,10 @@ function zlRoom(x,i,tab){const s=zlS(x)[i];
    if(ZLSEL==='ID068'){qtx(R,'txtTipZhulian','只會重鑄鏈接的裝備');qshow(C,'locConnect',1);qshow(C,'locActive',1)}else if(ZLSEL==='ID078'){qtx(R,'txtTipZhulian','只會重鑄鑄鏈屬性');qshow(R,'locEquip',1);qshow(R,'spIconMask1',1);qshow(C,'locActive',1)}
    if(s.z&&ZLSEL){qshow(R,'txtTipZhulian',1);qhide(R,'txtNeed','txtEquipChief','txtAnd','txtEquipConnect','labelNeedTail');if(!['ID068','ID078'].includes(ZLSEL))qtx(R,'txtTipZhulian','會重鑄所有效果')}
    const sv=qn(C,'mcSlotList');if(sv&&st.length){const b=qBox(sv),box=qAdd(sv.parentElement,'',b);box.style.overflowY='auto';box.style.pointerEvents='auto';
-    st.forEach((t,j)=>{const d=document.createElement('div');d.className='qa';d.style.cssText=`left:0;top:${j*114}px;width:${b.w}px;height:114px;cursor:pointer`;d.innerHTML=`<div class="qa" style="left:0;top:0">${QY.L.zl_stone}</div>`;box.appendChild(d);
+    st.forEach((t,j)=>{const d=document.createElement('div');d.className='qa';d.style.cssText=`left:0;top:${j*114}px;width:${b.w}px;height:114px;cursor:pointer;pointer-events:auto`;d.innerHTML=`<div class="qa" style="left:0;top:0">${QY.L.zl_stone}</div>`;box.appendChild(d);
      const I=IM.it[t];qtx(d,'labelItemName',I[0]);{const e=qn(d,'labelItemName');if(e)e.style.color=GCOL[I[1]]}qtx(d,'labelCount','數量:');qtx(d,'txtCount',S.items[t]||0);qhide(d,'mcGradeA','mcGradeB','mcGradeC','mcGradeD');qshow(d,'mcGrade'+'DCBA'[I[1]],1);qshow(d,'mcTick',ZLSEL===t);
      const ic=qn(d,'icon');if(ic){const f=ic.querySelector('[data-im]');const bb=f?qBox(f,10):{l:parseFloat(ic.style.left)+6,t:parseFloat(ic.style.top)-90,w:80,h:80};qAdd(f?f.parentElement:ic,itIco(I[4],bb.w),bb)}
-     d.onclick=()=>{ZLSEL=t;again('c')}})}
+     d.onclick=()=>{ZLSEL=t;ZLSCR=box.scrollTop;again('c')}});box.scrollTop=ZLSCR}
    const bc=pe2(qn(C,'btnConnect'));bc.onclick=async()=>{if(!ZLSEL){toast('當前暫無鑄鏈石');return}const I=IM.it[ZLSEL];
     const msg=ZLSEL==='ID068'?'使用淬火易裝石只重鑄鏈接位的裝備\n是否繼續？':ZLSEL==='ID078'?'使用淬火易形石只重鑄鑄鏈屬性\n是否繼續？':`使用${I[0]}\n1、可獲得專屬裝備\n2、可獲得甲、乙、丙氣血鑄鏈屬性\n3、可獲得${(()=>{const L=ZLT().st[ZLSEL]||[];const as=[...new Set(L.map(([z])=>zlAtt(ZLT().p[z][4])))];return as.length>3?'隨機附加屬性':as.join('、')+'附加屬性'})()}\n是否繼續？`;
     if(!(await askYes(msg)))return;if(zlDo(x,i,ZLSEL)){toast('鑄鏈成功');again('c')}}
@@ -5238,6 +5238,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v712','12/08',['修正鑄鏈室無法選擇第一顆以外的鑄鏈石','選擇鑄鏈石後清單不再跳回最上面']],
  ['v711','12/07',['修正查看論劍前段對手時，裝備身價比弟子身價還高的問題','弟子詳情的身價、真氣數字改回原作字型，手機上不再超出框外']],
  ['v710','12/07',['修正論劍前段對手：詳情裡每位弟子的身價和上陣身價對不起來']],
  ['v709','12/07',['更新公告標題改為紅底白字，更醒目']],
