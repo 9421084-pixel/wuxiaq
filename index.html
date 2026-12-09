@@ -2918,16 +2918,17 @@ function xlJixue(id){qyPop('xu2',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close
  pe2(qn(R,'btnStartXiulian')).onclick=()=>{if(XLJX&&!((S.items.ID016||0)>0)){toast('雞血不足（元寶商城有售）');return}close();xlStart(id,XLJX)}})}
 function xlStart(id,jx){const o=S.heroes[id],g=XLG(),i=XLSEL,t=g.a[i],I=D.xl.it[t];if(!I||g.s[i]||(S.sw||0)<I[4])return;
  S.sw-=I[4];if(jx)S.items.ID016--;g.s[i]=1;o.xlc=(o.xlc||0)+1;const rate=Math.min(1,xlRate(o,t));let hits=0;const seq=[];for(let k=0;k<I[5];k++){const h=Math.random()<rate;seq.push(h);if(h)hits++}
- o.xlb=Math.max(0,Math.round(((o.xlb||0)-XLBD)*100)/100);xlHeart(o);o.hrt-=I[4]/10000;let gain=hits*I[3]*(jx?2:1);o.xl=o.xl||{};const cur=o.xl[I[2]]||0;if(gain)o.xl[I[2]]=cur+gain;
- XLLAST={id,t,hits,gain,jx};save();
+ o.xlb=Math.max(0,Math.round(((o.xlb||0)-XLBD)*100)/100);xlHeart(o);o.hrt-=I[4]/10000;let gain=hits*I[3]*(jx?2:1);o.xl=o.xl||{};const cur=o.xl[I[2]]||0,b0=xlBonus(id)[I[2]]||0;if(gain)o.xl[I[2]]=cur+gain;const dv=Math.round(xlBonus(id)[I[2]]||0)-Math.round(b0);
+ XLLAST={id,t,hits,gain,jx,dv};save();
  // 修煉演出：弟子與修煉師傅過招，命中＝弟子擊中師傅，未命中＝被師傅閃開
  // 原作 VIP3 特權「可跳過修煉戰鬥」：VIP3 以上直接出修煉結果，不進過招畫面
  if(vipLv()>=3){render();xlResult();return}
  const st=hst(id),hu={name:HM[id].n,h:id,art:awArt(id),hp:100,max:100,atk:1,dp:0,spd:1,side:0,row:1,i:0,np:20,lvl:1},mu={name:'修煉師傅',h:I[8],hp:100,max:100,atk:1,dp:0,spd:1,side:1,row:1,i:1,np:20,lvl:1};
  const steps=[];let mhp=100;seq.forEach((h,k)=>{const d=h?Math.max(1,Math.round(100/I[5])):0;mhp=Math.max(0,mhp-d);steps.push({k:'atk',u:hu,hits:[h?{t:mu,dmg:d,crit:false}:{t:mu,dmg:0,miss:1}],np:[20,20],r:0})});
  const b={A:[hu],E:[mu],steps,win:hits>0};SKIP=false;busy=true;EVB={kind:'xl',b,done:null};render();window.scrollTo(0,0);playBattle(b,()=>{busy=false;EVB=null;render();xlResult()})}
+const xlFmt=(k,v)=>{const r=Math.round(v);return(k.startsWith('skill_add_rate')||k.startsWith('absorb'))?r+'%':String(r)};
 function xlResult(){const L=XLLAST;if(!L)return;const I=D.xl.it[L.t],ok=L.hits>0;
- qyPop('xujg',(R,close)=>{qshow(R,'successBG',ok);qshow(R,'spSuccess',ok);qshow(R,'failedBG',!ok);qshow(R,'spFailed',!ok);qtx(R,'txtEfxName',I[9]+':');qtx(R,'txtEfxVal','+'+L.gain);{const e=qn(R,'txtEfxVal');if(e)e.style.color='#2a9a3a'}
+ qyPop('xujg',(R,close)=>{qshow(R,'successBG',ok);qshow(R,'spSuccess',ok);qshow(R,'failedBG',!ok);qshow(R,'spFailed',!ok);qtx(R,'txtEfxName',I[9]+':');qtx(R,'txtEfxVal','+'+(L.dv!=null?xlFmt(I[2],L.dv):L.gain));/* 使用者指定：顯示實際增加的數值（跟修煉效果詳情同一套） */{const e=qn(R,'txtEfxVal');if(e)e.style.color='#2a9a3a'}
   qtx(R,'txtResultDesc',(ok?D.xl.msg[0]:L.gain>0?D.xl.msg[1]:D.xl.msg[2])+(L.jx?'（雞血雙倍）':'')+`　命中 ${L.hits}/${I[5]} 次`);
   pe2(qn(R,'btnOK')).onclick=()=>{close();const g=XLG();if(g.s.every(v=>v)){xlgNew(0);save();toast('三項修煉已完成，自動刷新修煉內容')}render()}})}
 function xlDetail(id){const o=S.heroes[id],P=o.xl||{};qyPop('xu3',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;qtx(R,'txtTitle','屬性加成');{const T=document.createElement('div');T.innerHTML=QY.L.bg_tt1;const nb=[...T.querySelectorAll('div.qa')].find(e=>e.style.top==='129px'&&e.style.height==='39px'),ob=[...R.querySelectorAll('div.qa')].find(e=>e.style.top==='130px'&&e.style.height==='46px');if(nb&&ob)ob.replaceWith(nb);const t=qn(R,'txtTitle');if(t){t.style.left='480px';t.style.top='154px'}}{const bx=[...R.querySelectorAll('.qa')].find(e=>e.style.left==='204px'&&e.style.top==='374px');if(bx)bx.style.top='365px';R.querySelectorAll('[data-n^=txtSkill_],[data-n^=txtAbsorb_]').forEach(e=>e.style.top=(parseFloat(e.style.top)-9)+'px')}
@@ -5247,6 +5248,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v732','12/09',['修煉結果與群修統計改成顯示實際增加的數值（跟修煉效果詳情一致）']],
  ['v731','12/09',['修煉效果詳情的修煉成功率不顯示小數點（照官服）']],
  ['v730','12/09',['修煉介面放大鏡「屬性加成」改成顯示實際加成，跟弟子詳情的修煉效果詳情數值一致']],
  ['v729','12/09',['行囊：裝備召喚符（集齊N個可召喚裝備）改放在碎片頁','特殊修煉未滿170時可繼續修，最後一次（含雞血加倍）可超過上限，例如169%吃雞血再修到171%']],
@@ -8024,11 +8026,11 @@ function qxRun(){const O=QXOPT,L=qxS().filter(e=>e.x.length&&S.heroes[e.h]),R={t
    if(xlFull(e.h,I[2])){R.stop=['lim',e.h,I[9]];break out}
    if((S.sw||0)<I[4]){R.stop=['sw'];break out}const jx=jxOK(I);if(jx&&!((S.items.ID016||0)>0)){R.stop=['item','ID016'];break out}
    S.sw-=I[4];R.sw+=I[4];if(jx)S.items.ID016--;g.s[i]=1;o.xlc=(o.xlc||0)+1;const rate=Math.min(1,xlRate(o,T));let hits=0;for(let k=0;k<I[5];k++)if(Math.random()<rate)hits++;
-   o.xlb=Math.max(0,Math.round(((o.xlb||0)-XLBD)*100)/100);xlHeart(o);o.hrt-=I[4]/10000;let gain=hits*I[3]*(jx?2:1);const cur=o.xl[I[2]]||0;if(gain)o.xl[I[2]]=cur+gain;
-   const G=R.gain[e.h]||(R.gain[e.h]={});G[I[2]]=(G[I[2]]||0)+gain}}
+   o.xlb=Math.max(0,Math.round(((o.xlb||0)-XLBD)*100)/100);xlHeart(o);o.hrt-=I[4]/10000;let gain=hits*I[3]*(jx?2:1);const cur=o.xl[I[2]]||0,b0=xlBonus(e.h)[I[2]]||0;if(gain)o.xl[I[2]]=cur+gain;
+   const G=R.gain[e.h]||(R.gain[e.h]={});G[I[2]]=(G[I[2]]||0)+(Math.round(xlBonus(e.h)[I[2]]||0)-Math.round(b0))}}
  if(S.xlg.s.every(v=>v))xlgNew(0);save();render();qxResult(R)}
 function qxResult(Rz){qyPop('qxres',(R,close)=>{qtx(R,'txtTitle','群修統計');qtx(R,'txtLabel1','刷新次數：');qtx(R,'txtNum1',Rz.times);qtx(R,'txtLabel2','聲望消耗：');qtx(R,'txtNum2',Rz.sw);qhide(R,'spLinglong','txtLinglong');
- const nm=a=>(D.xl.it[Object.keys(D.xl.it).find(t=>D.xl.it[t][2]===a)]||[])[9]||ANAME[a]||a,fv=(a,v)=>QXMAIN.includes(a)?Math.round(v):Math.round(v*100)/100;
+ const nm=a=>(D.xl.it[Object.keys(D.xl.it).find(t=>D.xl.it[t][2]===a)]||[])[9]||ANAME[a]||a,fv=(a,v)=>xlFmt(a,v);
  let h='';for(const id in Rz.gain){h+=`<div class="qxrh" style="color:${GCOL[HM[id].r||0]}">${esc(HM[id].n)}</div><div class="qxrg">${Object.entries(Rz.gain[id]).map(([a,v])=>`<span>${esc(nm(a))}：<b>+${fv(a,v)}</b></span>`).join('')}</div>`}
  if(!h)h='<div class="qxrh">沒有刷出已勾選的修煉內容</div>';
  const s=Rz.stop;if(s)h+=`<div class="qxrs">${s[0]==='item'?`因${IM.it[s[1]][0]}不足停止群修`:s[0]==='sw'?'因聲望不足停止群修':`因${HM[s[1]].n}的${s[2]}屬性達到上限停止修煉`}</div>`;
