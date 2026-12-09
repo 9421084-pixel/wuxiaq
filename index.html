@@ -664,9 +664,9 @@ const PCT=['hp','ap','dp','dex','mp'],FLAT=['hr','dr','chr','crr','cm'],ANAME={h
 const wxSlots=['wx','wx2','wx3','wx4'];
 /* 戰鬥中已上場的替補弟子（本版：替補上場後，主陣弟子與他的緣分即時開啟） */const SUBON=new Set();
 function yfActive(id,k){const Y=D.yf[k];if(!Y||!S.heroes[id])return false;const[n,ty,g]=Y,e=S.heroes[id].e||{};
- if(ty==='hero'){const zt=zwActive(),sb=!S.team.includes(id)&&subHas(id);return g.every(x=>S.team.includes(x)||SUBON.has(x)||zt.includes(x)||(sb&&x===id))}
+ if(ty==='hero'){const zt=zwActive(),sb=!S.team.includes(id)&&subHas(id);return g.every(x=>S.team.includes(x)||SUBON.has(x)||subHas(x)||zt.includes(x)||(sb&&x===id))}
  // or_hero（原作資料有此類型、文字未收錄）：本人之外的其中一位同時上陣即可
- if(ty==='or_hero'){const zt=zwActive(),on=x=>S.team.includes(x)||SUBON.has(x)||zt.includes(x);return(on(id)||subHas(id))&&g.filter(x=>x!==id).some(on)}
+ if(ty==='or_hero'){const zt=zwActive(),on=x=>S.team.includes(x)||SUBON.has(x)||subHas(x)||zt.includes(x);return(on(id)||subHas(id))&&g.filter(x=>x!==id).some(on)}
  if(ty==='equip')return SLOTS.some(([sl])=>{const x=e[sl]&&eqOf(e[sl]);return x&&g.includes(x.t)});
  if(ty==='skill')return g.includes(HM[id].sid)||wxSlots.some(w=>e[w]&&g.includes(e[w]));
  if(ty==='own_hero')return g.every(x=>S.heroes[x]);
@@ -2853,7 +2853,7 @@ let YFK='n';
 const YFP=['ap','mp','dp','hp','dex','random','hard'],YFF=['crr','chr','dr','cm','hr','lianji','xixue','zhansha','podan','tuxi','hunhou','huti','poji','houjia','jianding'];
 function yfDes(id,k){const[n,ty,g]=D.yf[k],nm=x=>(HM[x]&&HM[x].n)||(IM.eq[x]&&IM.eq[x][0])||(IM.wx[x]&&IM.wx[x][0])||(IM.fm&&IM.fm[x]&&IM.fm[x][0])||D.nm[x]||x;
  if(ty==='hero')return`與${g.filter(x=>x!==id).map(nm).join(', ')}齊上陣`;if(ty==='or_hero')return`與${g.filter(x=>x!==id).map(nm).join(' 或 ')}齊上陣`;if(ty==='equip')return`穿戴${[...new Set(g.map(nm))].join(' 或 ')}`;if(ty==='skill')return`裝備${g.map(nm).join(' 或 ')}`;if(ty==='formation')return`上陣${g.map(nm).join(' 或 ')}`;if(ty==='own_hero')return`同時擁有弟子：${g.map(nm).join(' ')}`;return''}
-/* 和替補弟子的緣分：替補要在戰鬥中真的上場才開啟，戰鬥外在緣分頁標「替補上場後開啟」（使用者指定） */
+/* 替補弟子只要放上替補位就算齊上陣、緣分直接生效（v720 使用者指定；原本要戰鬥中替補上場才開啟），此函式現在一律回傳否 */
 function yfSubOnly(id,k){try{if(yfActive(id,k))return false;const ty=D.yf[k]&&D.yf[k][1];if(ty!=='hero'&&ty!=='or_hero')return false;if(!S.team.includes(id)&&!subHas(id))return false;const L=Object.values(subList()).filter(x=>x!==id);if(!L.length)return false;const had=[...SUBON];L.forEach(x=>SUBON.add(x));const r=yfActive(id,k);SUBON.clear();had.forEach(x=>SUBON.add(x));return r}catch(e){return false}}
 function yfRed(k){const B=D.yf[k][3]||{},o=[];for(const a of YFP)if(B[a])o.push(`${ANAME[a]||a}+${Math.round(B[a]*100)}%`);for(const a of YFF)if(B[a])o.push(`${ANAME[a]}+${Math.round(B[a])}`);for(const a in B)if(RDX[a])o.push(`${RDX[a][0]}${a.startsWith('absorb_del')?'-':'+'}${B[a]}%`);if(D.yf[k][4])o.push(`天賦武學+${Math.round(D.yf[k][4])}`);return o.join(' ')}
 const yfNormal=id=>yfList(id).filter(k=>!awMarr(id).includes(k));
@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v720','12/09',['替補弟子只要放在替補位，與上陣弟子的緣分就直接生效，不用等戰鬥中替補上場']],
  ['v719','12/09',['天下第一兌換新增苦陀心法（勾玉 30000＋傳說令牌 90，每賽季限 1 次）','天下第一兌換新增分類頁籤：全部、道具、武學、裝備、魂魄、寶石、令牌']],
  ['v718','12/09',['戰鬥畫面比照官服：人物與站位放大一成多（1.12 倍）','雙方行動頭像改成官服的位置與大小','血條下移貼近頭頂','修正替補上場的弟子比其他人小一號']],
  ['v717','12/09',['戰鬥畫面比照官服：絕招橫幅移到陣容上方並變細，出招角色看得到','上方資訊列（名稱、出戰、回合數、頭像）縮小，「戰鬥回合」字樣位置上移']],
