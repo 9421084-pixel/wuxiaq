@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v731','12/09',['修煉效果詳情的修煉成功率不顯示小數點（照官服）']],
  ['v730','12/09',['修煉介面放大鏡「屬性加成」改成顯示實際加成，跟弟子詳情的修煉效果詳情數值一致']],
  ['v729','12/09',['行囊：裝備召喚符（集齊N個可召喚裝備）改放在碎片頁','特殊修煉未滿170時可繼續修，最後一次（含雞血加倍）可超過上限，例如169%吃雞血再修到171%']],
  ['v728','12/09',['特殊修煉改回每次 +1%（武學破壞力每次 +1），最高 170']],
@@ -6244,7 +6245,7 @@ function jmTabAfter(id){const P=document.querySelector('.jlp2 .qy'),L=document.q
  if(L)for(let i=0;i<8;i++){const x=arr[i];qshow(L,'txt'+(i+1),!!x);qshow(L,'empty'+(i+1),!x);if(x)qtx(L,'txt'+(i+1),val(x))}}
 function xlTabAfter(id){const o=S.heroes[id];if(!o||!QY)return;{const H=document.querySelector('.xlh .scli');if(H)H.querySelectorAll('.qa > .qa[style*="left:21px;top:327px"]').forEach(e=>e.style.display='none')}const xb=xlBonus(id),st=xlStatus(o),G='#2a9a3a',fl=k=>FLAT.includes(k);
  const P=document.querySelector('.xlp .qy'),Hh=document.querySelector('.xlh .qy');
- if(P){qtx(P,'txtShengwangVal',S.sw||0);qtx(P,'txtSuccessRateVal',(xlRate(o)*100).toFixed(1)+'%');
+ if(P){qtx(P,'txtShengwangVal',S.sw||0);qtx(P,'txtSuccessRateVal',Math.round(xlRate(o)*100)+'%');/* 照官服：不顯示小數點 */
   for(const[k,n]of XLKEYS){const v=Math.round(xb[k]||0),lim=Math.round((D.xl.lim[k]||0)/(fl(k)?XLFD:1))+(fl(k)?0:((o.xtp||{})[k]||0));qtx(P,'txt'+n+'Val','+'+v);qtx(P,'txt'+n+'Limit','/'+lim);qshow(P,'txt'+n+'Limit',1);{const ve=qn(P,'txt'+n+'Val'),le=qn(P,'txt'+n+'Limit');if(ve&&le&&!fl(k))le.style.left=(parseFloat(ve.style.left)+ve.offsetWidth+2)+'px'}const c=v>0?G:'';[qn(P,'txt'+n),qn(P,'txt'+n+'Val')].forEach(e=>e&&(e.style.color=c))}
   for(const[k,n]of XLSP){const v=Math.round(xb[k]||0);qtx(P,'txt'+n+'Val',k==='skill_add_ap'?`+${v}`:k.startsWith('absorb_del')?`-${v}%`:`+${v}%`);/* 照官服：武學破壞力不加%、被化解兩項顯示負號 */const c=v>0?G:'';[qn(P,'txt'+n),qn(P,'txt'+n+'Val')].forEach(e=>e&&(e.style.color=c))}
   qtx(P,'txtXiulianUpperLimit',`特殊修煉最高上限${D.xl.lim.skill_add_rate}%或${D.xl.lim.skill_add_rate}`);
