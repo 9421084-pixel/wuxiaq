@@ -5248,6 +5248,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v734','12/09',['修煉改為「修多少點就加多少屬性」：氣血修 8 點就是氣血 +8（雞血 +16），不再乘成長值與等級','修煉預覽、修煉結果、修煉效果詳情、屬性加成視窗數字一致']],
  ['v733','12/09',['心情值上限從 100 調高到 10000（原版數值），可用無塵丹、清涼丹往上存']],
  ['v732','12/09',['修煉結果與群修統計改成顯示實際增加的數值（跟修煉效果詳情一致）']],
  ['v731','12/09',['修煉效果詳情的修煉成功率不顯示小數點（照官服）']],
@@ -5383,7 +5384,7 @@ function ljAiSave(b){const P=b.P,P1=Math.min(1,P),R=ljRng(b.pid*9973+Math.floor(
   // 武學：1～4 格，品級與等級隨進度提升
   const nw=Math.min(4,1+Math.floor(b.lv/25)),pool=wxk.filter(t=>IM.wx[t][1]===wg);const pk=new Set();for(let k=0;k<nw&&(pool.length||YW.length);k++){let t=YW[k]||pool[Math.floor(R()*pool.length)];for(let j=0;j<6&&pk.has(t);j++)t=pool[Math.floor(R()*pool.length)];if(pk.has(t))continue;pk.add(t);o.e[wxSlots[k]]=t;F.wx[t]=F.wx[t]||{lv:Math.max(1,Math.round(1+(Math.min(WGMAX,IM.wx[t][5]||16)-1)*P1)),n:9}/* 電腦掌門的武功等級不超過玩家能升到的上限（吞書最高 6 級） */}
   // 修煉：五項基礎屬性，加成約為弟子本身數值的 0～25%
-  if(D.xl){const f=1+GROW*(b.lv-1),base={hp:H.st[0],ap:H.st[1],dp:H.st[2],dex:H.st[3],mp:H.st[5]||0};for(const a in base){const g=D.xl.g[a];if(g&&base[a])o.xl[a]=Math.round(.25*P1*base[a]*f/(g*b.lv))}}
+  if(D.xl){const f=1+GROW*(b.lv-1),base={hp:H.st[0],ap:H.st[1],dp:H.st[2],dex:H.st[3],mp:H.st[5]||0};for(const a in base){const g=D.xl.g[a];if(g&&base[a])o.xl[a]=Math.round(.25*P1*base[a]*f)}}
   // 經脈：每 15 級開一個穴位（最多 8 個），穴位等級隨進度提升
   if(D.jl){const z=H.zq||[100,1,15],n=Math.min(8,Math.floor(b.lv/(z[2]||15))),ks=Object.keys(D.jl).filter(k=>!isJB(k)&&D.jl[k][5]>0);for(let k=0;k<n&&ks.length;k++)o.jl.push({t:ks[Math.floor(R()*ks.length)],lv:Math.max(1,Math.round(JLMAX*P1*.7)),x:0})}
    // 穴位耗用的真氣不超過該弟子的真氣上限（逐一降低最高的穴位等級）
@@ -5418,7 +5419,7 @@ function aiDev(F,b,d,k,R){const team=F.team,cl=CLV[Math.max(1,Math.min(CLV.lengt
    if(IM.gcf&&d>.3){const gl=Math.max(1,Math.min(11,Math.round(11*aiC((d-.2)/.8)*(.45+.55*k)))),n=Math.min(3,1+Math.floor(3*aiC((d-.3)/.6))),acc=[...(IM.gcf.mount[sl]||[])],used=new Set();x.gs=[];x.gh=n;
     for(let j=0;j<n&&acc.length;j++){let t=null;for(let z=0;z<8;z++){const c=pick(acc),ct=gmCat(c);if(!used.has(ct)&&gmOf(c,gl)){t=c;used.add(ct);break}}x.gs.push(t?gmOf(t,gl):null)}}}}
  // 修煉：課長用大量聲望練得更深（取原本配法與「上限×進度²×課金程度×一半」較高者；免費玩家維持原本配法）
- if(D.xl)for(const id of team){const o=F.heroes[id],lv=o.lv+(o.tp||0);for(const a of['hp','ap','mp','dex','dp']){const g=D.xl.g[a],L=D.xl.lim[a];if(!g||!L)continue;const v=L*Math.pow(aiC(d),2)*k*.5,n=Math.round(v/(g*lv));if(n>(o.xl[a]||0))o.xl[a]=n}}
+ if(D.xl)for(const id of team){const o=F.heroes[id],lv=o.lv+(o.tp||0);for(const a of['hp','ap','mp','dex','dp']){const g=D.xl.g[a],L=D.xl.lim[a];if(!g||!L)continue;const v=L*Math.pow(aiC(d),2)*k*.5,n=Math.round(v);if(n>(o.xl[a]||0))o.xl[a]=n}}
  // 心法進階
  F.xj={};for(const id of team){const e=F.heroes[id].e;for(const w of wxSlots){const t=e[w];if(t&&xjOn(t))F.xj[t]={tp:Math.min(50,Math.round(50*aiC((d-.35)/.65)*(.35+.65*k))),fa:null}}}
  // 小夥伴：不在陣上的弟子，等級與身價跟著進度
@@ -6223,7 +6224,7 @@ function pickBox(t,L){qyLoad().then(()=>qyPop('popup',(R,close)=>{qhide(R,'mcTit
 const XLRD={ex:[['ID1891','hr'],['ID1892','dr'],['ID1893','chr'],['ID1894','crr'],['ID1895','cm']],spc:[['ID1700','skill_add_rate'],['ID1701','skill_add_ap'],['ID1702','absorb_add_rate'],['ID1703','absorb_add_dp'],['ID1704','absorb_del_rate'],['ID1705','absorb_del_dp']]};
 function xlRdUse(id,t,k){const o=S.heroes[id],p=o.xl||(o.xl={}),g=D.xl.g[k]||0,lv=o.lv+(o.tp||0),cur=xlBonus(id)[k]||0;
  if(cur<=0||!(p[k]>0)||!g){toast('特修值已達最低');return false}if(!((S.items[t]||0)>0)){toast('所需1級物品不足');return false}
- const sp=k.startsWith('skill')||k.startsWith('absorb');let n=p[k];if(sp){n=Math.min(n,xlRawCap(k));n-=1/(g*100)}else{n=Math.min(n,(D.xl.lim[k]||2000)/(g*lv));n-=XLFD/(g*lv)}
+ const sp=k.startsWith('skill')||k.startsWith('absorb');let n=p[k];if(sp){n=Math.min(n,xlRawCap(k));n-=1/(g*100)}else{n=Math.min(n,(D.xl.lim[k]||2000)+((o.xtp||{})[k]||0));n-=1}
  p[k]=Math.max(0,Math.round(n*1e6)/1e6);S.items[t]--;save();toast('使用成功！');return true}
 function xlReduce(id,ty){const L=XLRD[ty];qyLoad().then(()=>qyPop('rdattr',(R,close)=>{pe2(qn(R,'btnClose')).onclick=()=>{close();render()};qtx(R,'txtAddZhenqi','特修調整');qhide(R,'str_ui_215','txtSuccessRate');
   const sv=qn(R,'itemList');sv.innerHTML='';Object.assign(sv.style,{overflowX:'auto',overflowY:'hidden',pointerEvents:'auto'});dragPan(sv);const inner=document.createElement('div');inner.style.cssText=`position:relative;width:${L.length*250}px;height:290px`;sv.appendChild(inner);
@@ -6570,12 +6571,12 @@ const pvImg=(id,z)=>{const k=HM[id].pv;if(k==null)return'';const c=D.pvc;return`
 const XLK=['hp','ap','mp','dex','dp','hr','dr','chr','crr','cm','skill_add_rate','skill_add_ap','absorb_add_rate','absorb_add_dp','absorb_del_rate','absorb_del_dp'];
 const XLN={hp:'氣血',ap:'武力',mp:'內力',dex:'身法',dp:'防禦',hr:'命中',dr:'閃避',chr:'暴擊',crr:'抗暴',cm:'會心',skill_add_rate:'武學釋放',skill_add_ap:'武學效果',absorb_add_rate:'防禦化解',absorb_add_dp:'化解減免',absorb_del_rate:'攻擊化解',absorb_del_dp:'化解損失'};
 const XLCOST=[2000,17];// 原作：普通刷新 2000 聲望（refreshShengwang）；特殊刷新 17 元寶（refreshCredit）
-/* 修煉次數上限：特修的上限 170 是加成%（每次 1% → 170 次），其餘照原本以次數計 *//* 修煉是否已達上限：用加成值（未套上限）判斷，達到就不能再修（照官服） */const xlFull=(id,k)=>{const o=S.heroes[id],L=D.xl.lim[k];if(!o||!L)return false;const n=(o.xl||{})[k]||0,g=D.xl.g[k]||0,lv=o.lv+(o.tp||0),sp=k.startsWith('skill')||k.startsWith('absorb');const v=sp?n*g*100:n*g*lv,cap=sp||FLAT.includes(k)?L:L+((o.xtp||{})[k]||0);return v>=cap};const xlRawCap=k=>{const L=D.xl.lim[k];if(!L)return 0;return(k.startsWith('skill')||k.startsWith('absorb'))?Math.round(L/((D.xl.g[k]||0.005)*100)):L};
+/* 修煉次數上限：特修的上限 170 是加成%（每次 1% → 170 次），其餘照原本以次數計 *//* 修煉是否已達上限：用加成值（未套上限）判斷，達到就不能再修（照官服） */const xlFull=(id,k)=>{const o=S.heroes[id],L=D.xl.lim[k];if(!o||!L)return false;const n=(o.xl||{})[k]||0,g=D.xl.g[k]||0,lv=o.lv+(o.tp||0),sp=k.startsWith('skill')||k.startsWith('absorb');const v=sp?n*g*100:n,cap=sp||FLAT.includes(k)?L:L+((o.xtp||{})[k]||0);return v>=cap};const xlRawCap=k=>{const L=D.xl.lim[k];if(!L)return 0;return(k.startsWith('skill')||k.startsWith('absorb'))?Math.round(L/((D.xl.g[k]||0.005)*100)):L};
 /* 照使用者提供的台版官服截圖：命中類不除（上限 2000，例：命中 +2001/2000）；可修到「達上限為止」，最後一次可能略超過上限 */let XLFD=1;function xlBonus(id){const o=S.heroes[id],p=o&&o.xl||{},lv=o?o.lv+(o.tp||0):1,r={};if(!D.xl)return r;
  for(const k in p){const g=D.xl.g[k]||0,n=p[k];if(!n)continue;
   if(k.startsWith('skill')||k.startsWith('absorb'))r[k]=n*g*100;/* 照官服：特修不鎖上限，未滿 170 時還能修，最後一次（含雞血加倍）可超過，例：169%＋雞血 2 次＝171% */// 使用者指定：特修每次 +1%（武學破壞力 +1），最高 170
-  else if(FLAT.includes(k))r[k]=Math.min(D.xl.lim[k]||2000,n*g*lv)/XLFD;
-  else r[k]=Math.min((D.xl.lim[k]||1e6)+((o&&o.xtp||{})[k]||0),n*g*lv)}
+  else if(FLAT.includes(k))r[k]=Math.min(D.xl.lim[k]||2000,n);/* 使用者指定：修煉點數就是屬性值（不再乘成長值與等級） */
+  else r[k]=Math.min((D.xl.lim[k]||1e6)+((o&&o.xtp||{})[k]||0),n)}
  {const G=o&&o.xbt;if(G&&IM.xlb)for(const a in IM.xlb.tp)for(const[tid,req,ba,bv]of IM.xlb.tp[a])if(G[tid])r[ba]=(r[ba]||0)+bv}
  return r}
 // 原作：心情值＝悟性−已用聲望；心情分五種狀態（天人合一90%…身心俱疲50%），心情低於 −10/−20/−30/−40 依序下降。無塵丹+10、清涼丹+5 心情；紅糖水+25%、當歸牛肉湯+50% 修煉成功率；雞血提高修煉效果
@@ -6628,7 +6629,7 @@ function xlView(){const id=XLV,o=S.heroes[id],H=HM[id],X=xlSet(o),t=X.o[X.s],I=D
  if(XLRES){if(XLRES.r)h+=`<div class="xlres">${XLRES.r.map(r=>`<div class="xlr1 ${r.ok?'ok':'no'}"><img src="a/ui/xl/${r.ok?'font_xl_xiulianchenggong':'font_xl_xiulianshibai'}.png" alt="${r.ok?'修煉成功':'修煉失敗'}"><div><b class="gn${HM[r.id].r||0}">${esc(HM[r.id].n)}</b>　${r.ok?`${esc(r.d)} +${r.g}${r.big?'（大成功）':''}${r.jx?'（雞血翻倍）':''}`:'未有所得'}<br><small>${esc(r.msg)}${r.rf?'　修煉內容已自動刷新':''}</small></div></div>`).join('')}</div>`;
   else h+=`<p class="xlres1 ${XLRES.bad?'r2':''}">${esc(XLRES.txt)}</p>`}
  h+=`</div><details class="xlsum"><summary>${esc(H.n)} 修煉累積加成</summary><div class="xlsg">${XLK.filter(k=>(o.xl||{})[k]).map(k=>`<span>${XLN[k]}：${o.xl[k]} 點（+${k.startsWith('skill')||k.startsWith('absorb')?xb[k].toFixed(1)+'%':Math.round(xb[k]*10)/10}）</span>`).join('')||'<span>尚未修煉</span>'}</div>
- <p class="xlcost">修煉點數 × 原作成長值 × 等級 ＝ 屬性加成，有原作上限；命中類上限 2000。武學釋放每次 +1% 發動機率，武學效果每次 +1 絕招傷害。化解四項每次 1%：防禦化解＝被打時化解機率、化解減免＝化解時多減傷（基本減 30%）、攻擊化解＝降低對手化解機率、化解損失＝削弱對手化解減傷。成功率由心情狀態決定（原作：天人合一 90%、生龍活虎 80%、神清氣爽 70%、狀態平平 60%、身心俱疲 50%）；每次修煉扣心情（聲望花費÷10000），心情每小時自動回復 20 點（回到 0 為止，本版自訂）；可吃無塵丹、清涼丹把心情往上存到 +10000。成功率超過 100% 的部分轉為大成功機率。</p></details>
+ <p class="xlcost">修煉點數＝屬性加成（使用者指定，不乘成長值與等級），有原作上限；命中類上限 2000。武學釋放每次 +1% 發動機率，武學效果每次 +1 絕招傷害。化解四項每次 1%：防禦化解＝被打時化解機率、化解減免＝化解時多減傷（基本減 30%）、攻擊化解＝降低對手化解機率、化解損失＝削弱對手化解減傷。成功率由心情狀態決定（原作：天人合一 90%、生龍活虎 80%、神清氣爽 70%、狀態平平 60%、身心俱疲 50%）；每次修煉扣心情（聲望花費÷10000），心情每小時自動回復 20 點（回到 0 為止，本版自訂）；可吃無塵丹、清涼丹把心情往上存到 +10000。成功率超過 100% 的部分轉為大成功機率。</p></details>
  <div class="xlstrip">${ids.map(k=>`<button class="xlsh${k===id?' on':''}" data-xlh="${k}"><span class="xli">${HM[k].ic>=0?`<span class="ic" style="${icStyle60(k)}"></span>`:''}</span><small class="gn${HM[k].r||0}">${esc(HM[k].n)}</small></button>`).join('')}</div></div>`;
  return h}
 
