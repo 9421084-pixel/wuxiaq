@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v729','12/09',['行囊：裝備召喚符（集齊N個可召喚裝備）改放在碎片頁','特殊修煉未滿170時可繼續修，最後一次（含雞血加倍）可超過上限，例如169%吃雞血再修到171%']],
  ['v728','12/09',['特殊修煉改回每次 +1%（武學破壞力每次 +1），最高 170']],
  ['v727','12/09',['修煉改回台版官服規則：命中、閃避、暴擊、抗暴、會心上限 2000；修到達上限為止','修煉效果詳情的特殊修煉符號與屬性加成視窗一致（武學破壞力不加%、被化解兩項為負號）']],
  ['v726','12/09',['修煉改回官服規則：放大鏡「屬性加成」顯示修煉次數；命中、閃避、暴擊、抗暴、會心加成÷10（上限200）；特殊修煉每次+0.5%（最高170%）']],
@@ -6567,7 +6568,7 @@ const XLCOST=[2000,17];// 原作：普通刷新 2000 聲望（refreshShengwang�
 /* 修煉次數上限：特修的上限 170 是加成%（每次 1% → 170 次），其餘照原本以次數計 *//* 修煉是否已達上限：用加成值（未套上限）判斷，達到就不能再修（照官服） */const xlFull=(id,k)=>{const o=S.heroes[id],L=D.xl.lim[k];if(!o||!L)return false;const n=(o.xl||{})[k]||0,g=D.xl.g[k]||0,lv=o.lv+(o.tp||0),sp=k.startsWith('skill')||k.startsWith('absorb');const v=sp?n*g*100:n*g*lv,cap=sp||FLAT.includes(k)?L:L+((o.xtp||{})[k]||0);return v>=cap};const xlRawCap=k=>{const L=D.xl.lim[k];if(!L)return 0;return(k.startsWith('skill')||k.startsWith('absorb'))?Math.round(L/((D.xl.g[k]||0.005)*100)):L};
 /* 照使用者提供的台版官服截圖：命中類不除（上限 2000，例：命中 +2001/2000）；可修到「達上限為止」，最後一次可能略超過上限 */let XLFD=1;function xlBonus(id){const o=S.heroes[id],p=o&&o.xl||{},lv=o?o.lv+(o.tp||0):1,r={};if(!D.xl)return r;
  for(const k in p){const g=D.xl.g[k]||0,n=p[k];if(!n)continue;
-  if(k.startsWith('skill')||k.startsWith('absorb'))r[k]=Math.min(D.xl.lim[k]||170,n*g*100);// 使用者指定：特修每次 +1%（武學破壞力 +1），最高 170
+  if(k.startsWith('skill')||k.startsWith('absorb'))r[k]=n*g*100;/* 照官服：特修不鎖上限，未滿 170 時還能修，最後一次（含雞血加倍）可超過，例：169%＋雞血 2 次＝171% */// 使用者指定：特修每次 +1%（武學破壞力 +1），最高 170
   else if(FLAT.includes(k))r[k]=Math.min(D.xl.lim[k]||2000,n*g*lv)/XLFD;
   else r[k]=Math.min((D.xl.lim[k]||1e6)+((o&&o.xtp||{})[k]||0),n*g*lv)}
  {const G=o&&o.xbt;if(G&&IM.xlb)for(const a in IM.xlb.tp)for(const[tid,req,ba,bv]of IM.xlb.tp[a])if(G[tid])r[ba]=(r[ba]||0)+bv}
@@ -7140,6 +7141,7 @@ const FOODX={ID018:['tl',30],ID019:['yq',30],ID810:['tl',50],ID811:['yq',50],ID9
 /* 鴛鴦五珍燴、葉筍櫻桃湯、御用佛跳牆、皇家獅子頭、皇宴雲龍蝦、宮廷玉液酒：照道具說明恢復體力／元氣；本版不計入叫化雞／元氣丹的每日次數 */
 function foodEat(t){const c=cfTick(),[k,v]=FOODX[t];S.items[t]--;if(S.items[t]<=0)delete S.items[t];c[k]+=v;save();sfx(k==='tl'?'eatchicken':'yuanqidan');toast(`使用成功，${k==='tl'?'體力':'元氣'} +${v}`)}
 // 召喚符（原作 composeToTid／composeNumRequired）：道具說明「集齊N個碎片可召喚…○○」，集滿數量即可合成該裝備
+const isFuPc=t=>{const I=IM.it[t];return!!I&&/集齊\d+個(?:碎片)?可召喚/.test(I[3]||'')&&!!fuCmp(t)};
 let EQNM=null;function fuCmp(t){const I=IM.it[t];if(!I||(typeof SMCMP!=='undefined'&&SMCMP[t]))return null;const m=/集齊(\d+)個(?:碎片)?可(?:召喚|合成)(?:神甲裝備|宗甲裝備|飾品|武器|防具|服飾|鞋子|頭冠|頭飾|裝備)?(.+)$/.exec(I[3]||'');if(!m)return null;if(!EQNM){EQNM={};for(const k in IM.eq)if(!(IM.eq[k][0] in EQNM))EQNM[IM.eq[k][0]]=k}const e=EQNM[m[2]];return e?{e,n:+m[1]}:null}
 function useBtn(t){if(fuCmp(t)||(typeof SMCMP!=='undefined'&&SMCMP[t]))return bbtn('use',`data-useit="${t}"`);/* 霸皇符也要有使用（合成）按鈕 */if(VIPEXP[t])return bbtn('use',`data-useit="${t}"`);if(IM.drp&&IM.drp[t]&&!BOXK[t])return bbtn('use',`data-useit="${t}"`);if(t==='ID005'||t==='ID006'||FOODX[t])return bbtn('use',`data-useit="${t}"`);if(BOXK[t])return bbtn('use',`data-open="${t}"`,!(S.items[BOXK[t]]>0));
  if(EXPI[t])return`<select class="usel nobm" id="us_${t}" aria-label="選擇弟子">${heroOrder().map(id=>`<option value="${id}">${esc(HM[id].n)} Lv.${S.heroes[id].lv}</option>`).join('')}</select>${bbtn('use',`data-useit="${t}"`)}`;
@@ -7271,9 +7273,9 @@ function wguAfter(){const R=document.getElementById('wgu');if(!R||!WGUP)return;c
 let BAGLZ=[];const BAGEAG=16;
 function bagView2(){if(EQC&&eqOf(EQC.u))return eqCastView();EQC=null;if(XJW&&S.wx[XJW.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="xjws">${QY.L.sjws}</div></div></div>`;XJW=null;if(XJV&&S.wx[XJV.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="xjtp">${QY.L.sjtp}</div></div></div>`;XJV=null;if(KJV&&kjS().L[KJV.u])return kjView();KJV=null;if(WGUP&&S.wx[WGUP.t])return`<div class="qyw zfw"><div class="scl qyr" data-w="960" data-h="640"><div class="scli qy" id="wgu">${QY.L.wgu}</div></div></div>`;WGUP=null;if(BMSG){const m=BMSG;BMSG='';setTimeout(()=>toast(m),0)}const card=(k,lay)=>`<div class="wgc"><div class="wgci qy" ${k}>${QY.L[lay]}</div></div>`,empt=`<div class="wgc"><div class="wgci qy"><div class="qa" style="left:0;top:515px">${QY.L.wgz}</div></div></div>`;
  let key='bb3',cs=[];
- if(BT===0){for(const t of Object.keys(IM.it))if(S.items[t]>0)cs.push(card(`data-bi="${t}"`,'bbn'))}
+ if(BT===0){for(const t of Object.keys(IM.it))if(S.items[t]>0&&!isFuPc(t))cs.push(card(`data-bi="${t}"`,'bbn'))}
  else if(BT===4){const k=kjS();for(const u of Object.keys(k.L).sort((a,b)=>k.L[b].lv-k.L[a].lv||IM.kj[k.L[a].t][0].localeCompare(IM.kj[k.L[b].t][0])))cs.push(card(`data-bk="${u}"`,'kjl'))}
- else if(BT===1){for(const w in IM.wx){if(IM.wx[w][8].some(p=>S.pc[p]))cs.push(card(`data-bpw="${w}"`,'bbn'))}for(const f in IM.fm){const ps=IM.fm[f][6];if(ps.length&&ps.some(p=>S.pc[p]))cs.push(card(`data-bpf="${f}"`,'bbn'))}for(const e of eqPcItems())cs.push(card(`data-bpe="${e}"`,'bbn'));for(const t of kjPcItems())cs.push(card(`data-bpk="${t}"`,'bbn'));for(const t of gmPcItems())cs.push(card(`data-bpg="${t}"`,'bbn'))}
+ else if(BT===1){for(const w in IM.wx){if(IM.wx[w][8].some(p=>S.pc[p]))cs.push(card(`data-bpw="${w}"`,'bbn'))}for(const f in IM.fm){const ps=IM.fm[f][6];if(ps.length&&ps.some(p=>S.pc[p]))cs.push(card(`data-bpf="${f}"`,'bbn'))}for(const e of eqPcItems())cs.push(card(`data-bpe="${e}"`,'bbn'));for(const t of kjPcItems())cs.push(card(`data-bpk="${t}"`,'bbn'));for(const t of gmPcItems())cs.push(card(`data-bpg="${t}"`,'bbn'));/* 裝備召喚符（集齊 N 個可召喚裝備）放碎片頁（使用者指定） */for(const t of Object.keys(IM.it))if(S.items[t]>0&&isFuPc(t))cs.push(card(`data-bi="${t}"`,'bbn'))}
  else if(BT===2){key='zbl';if(EQPK&&!S.heroes[EQPK.id])EQPK=null;for(const x of [...S.eq].sort((a,b)=>IM.eq[b.t][2]-IM.eq[a.t][2]||eqVal(b)-eqVal(a))){if(BS&&IM.eq[x.t][1]!==BS)continue;if(EQPK){const h=eqHolder(x.u);if(h&&h!==EQPK.id)continue}cs.push(card(`data-be="${x.u}"`,'zbln'))}}
  else{key='wgl';if(WGPK&&!S.heroes[WGPK.id])WGPK=null;const we=WGPK?(S.heroes[WGPK.id].e||{}):null;for(const t of Object.keys(S.wx).filter(t=>(WGC<0||(QY.T.wxt[t]||[])[0]===WGC)&&(!WGPK||we[WGPK.sl]===t||(S.wx[t].n-wxUsed(t)>0&&!wxSlots.some(w=>w!==WGPK.sl&&we[w]===t)))).sort((a,b)=>IM.wx[b][1]-IM.wx[a][1]||S.wx[b].lv-S.wx[a].lv))cs.push(card(`data-wg="${t}"`,'wgn'))}
  const n=Math.max(4,Math.ceil(cs.length/4)*4);while(cs.length<n)cs.push(empt);
@@ -7372,12 +7374,12 @@ function bagView0(){
  if(BMSG){h+=`<p class="bmsg">${esc(BMSG)}</p>`;BMSG=''}
  const row=(ic,name,g,desc,right)=>`<div class="brow">${ic}<div class="bt"><b class="gn${g}">${name}</b><div>${desc}</div></div><div class="br">${right}</div></div>`;
  const okG=g=>BGF<0||g===BGF;let rows=[];
- if(BT===0){if(S.dbl>0)rows.push(`<p class="bmsg">雙倍獎勵生效中：剩 ${S.dbl} 場闖關勝利</p>`);for(const t of Object.keys(IM.it)){const n=S.items[t]||0,I=IM.it[t];if(!n||!okG(I[1]))continue;
+ if(BT===0){if(S.dbl>0)rows.push(`<p class="bmsg">雙倍獎勵生效中：剩 ${S.dbl} 場闖關勝利</p>`);for(const t of Object.keys(IM.it)){const n=S.items[t]||0,I=IM.it[t];if(!n||!okG(I[1])||isFuPc(t))continue;
    rows.push(row(icn(I[4],1),esc(I[0]),I[1],`${esc(I[3])}<br><small class="mut">${esc(I[2])}</small>`,`<span class="cnt">×${n}</span>${useBtn(t)}`))}}
  else if(BT===1){for(const w in IM.wx){const W=IM.wx[w],ps=W[8],have=ps.filter(p=>(S.pc[p]||0)>0).length;if(!ps.some(p=>S.pc[p])||!okG(W[1]))continue;const can=have===ps.length;
    rows.push(row(icn(W[7],1)+(can?'<img class="kp" src="a/ui/bag/kepin.png" alt="可拼">':''),esc(W[0])+'殘片',W[1],`集齊 ${ps.length} 片可合成武學「${esc(W[0])}」<div class="pcs">${ps.map((p,j)=>`<span class="${S.pc[p]?'on':''}">${'一二三四五六'[j]}${S.pc[p]>1?'×'+S.pc[p]:''}</span>`).join('')}</div>`,`<span class="cnt">${have}/${ps.length}</span>${bbtn('hc',`data-hc="${w}"`,!can)}`))}
   for(const f in IM.fm){const F=IM.fm[f],ps=F[6],have=ps.filter(p=>(S.pc[p]||0)>0).length;if(!ps.length||!ps.some(p=>S.pc[p])||!okG(F[1]))continue;const can=have===ps.length;
-   rows.push(row(icn(F[5],1)+(can?'<img class="kp" src="a/ui/bag/kepin.png" alt="可拼">':''),esc(F[0])+'殘片',F[1],`集齊 ${ps.length} 片可合成陣法「${esc(F[0])}」${S.fm&&S.fm[f]?'（已擁有，再合成可作為升級材料）':''}<div class="pcs">${ps.map((p,j)=>`<span class="${S.pc[p]?'on':''}">${'一二三四五六'[j]}${S.pc[p]>1?'×'+S.pc[p]:''}</span>`).join('')}</div>`,`<span class="cnt">${have}/${ps.length}</span>${bbtn('hc',`data-hcf="${f}"`,!can)}`))}}
+   rows.push(row(icn(F[5],1)+(can?'<img class="kp" src="a/ui/bag/kepin.png" alt="可拼">':''),esc(F[0])+'殘片',F[1],`集齊 ${ps.length} 片可合成陣法「${esc(F[0])}」${S.fm&&S.fm[f]?'（已擁有，再合成可作為升級材料）':''}<div class="pcs">${ps.map((p,j)=>`<span class="${S.pc[p]?'on':''}">${'一二三四五六'[j]}${S.pc[p]>1?'×'+S.pc[p]:''}</span>`).join('')}</div>`,`<span class="cnt">${have}/${ps.length}</span>${bbtn('hc',`data-hcf="${f}"`,!can)}`))};for(const t of Object.keys(IM.it)){const n=S.items[t]||0,I=IM.it[t];if(!n||!okG(I[1])||!isFuPc(t))continue;rows.push(row(icn(I[4],1),esc(I[0]),I[1],`${esc(I[3])}<br><small class="mut">${esc(I[2])}</small>`,`<span class="cnt">×${n}</span>${useBtn(t)}`))}}
  else if(BT===2){for(const x of [...S.eq].sort((a,b)=>IM.eq[b.t][2]-IM.eq[a.t][2]||eqVal(b)-eqVal(a))){const E=IM.eq[x.t];if(!okG(E[2])||(BS&&E[1]!==BS))continue;const hd=eqHolder(x.u);
    rows.push(row(icn(E[8],1),`${esc(E[0])}${x.tp?` <small class="tpx">+${x.tp}</small>`:''} <small class="qhl">強化 Lv.${x.lv}</small>`,E[2],`${SLN[E[1]]}・${ATTR[E[3]]} +${eqVal(x)}${hd?`<br><small class="mut">已裝備：${esc(HM[hd].n)}</small>`:''}<br><small class="mut">${esc(E[7])}</small>`,`${bbtn('qh',`data-qh="${x.u}"`,S.silver<qhCost(x)||x.lv>=qhCap())}<small class="mut">${x.lv>=qhCap()?'已達上限':qhCost(x)+' 銀兩'}</small>${tpBtn(x)}${hd?'':bbtn('sell',`data-sell="${x.u}"`)}`))}}
  else if(QY){const L=Object.keys(S.wx).filter(t=>WGC<0||(QY.T.wxt[t]||[])[0]===WGC).sort((a,b)=>IM.wx[b][1]-IM.wx[a][1]||S.wx[b].lv-S.wx[a].lv),n=Math.max(4,Math.ceil(L.length/4)*4);
