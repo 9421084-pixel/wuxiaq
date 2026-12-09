@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v722','12/09',['兌換碼新增一組']],
  ['v721','12/09',['論劍新增「陣容碼」切磋：可產生自己的陣容碼複製給朋友，貼上朋友的陣容碼即可跟他的陣容打一場（電腦操作，沒有獎勵也不扣次數）']],
  ['v720','12/09',['替補弟子只要放在替補位，與上陣弟子的緣分就直接生效，不用等戰鬥中替補上場']],
  ['v719','12/09',['天下第一兌換新增苦陀心法（勾玉 30000＋傳說令牌 90，每賽季限 1 次）','天下第一兌換新增分類頁籤：全部、道具、武學、裝備、魂魄、寶石、令牌']],
@@ -5289,7 +5290,7 @@ function updAuto(){const top=UPDLOG[0][0];let seen='';try{seen=localStorage.getI
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)tip()});window.updTipShow=tip;
  const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});setInterval(chk,10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 // 兌換碼（本版自訂）：每個兌換碼每份存檔限用一次，紀錄在 S.cdk
-const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]}};
+const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]},'WANTONG2026':{n:'絕.頑童招募帖',g:[['IX3521',1]]}};
 function openCdk(){if(!QY){qyLoad().then(openCdk);return}
  qyPop('gm',(R,close)=>{const fld=qAdd(R,'<input class="gmin" maxlength="20" autocomplete="off" placeholder="請輸入兌換碼">',{l:300,t:296,w:322,h:40});const inp=fld.querySelector('input');fld.style.pointerEvents='auto';inp.style.pointerEvents='auto';
   qtx(R,'str_ui_155','每個兌換碼限用一次');qtx(R,'str_ui_156','請掌門輸入兌換碼');qtx(R,'str_ui_153','兌換碼');qhide(R,'btnRandom');R.querySelectorAll('[data-im="art_font_btn_suiji"]').forEach(e=>e.style.display='none');{const e=R.querySelector('[data-im="art_font_mingpaigengming"]');if(e){const t=document.createElement('div');t.className=e.className;t.style.cssText=e.style.cssText;t.style.position='absolute';Object.assign(t.style,{background:'none',display:'flex',alignItems:'center',justifyContent:'center',width:'auto',minWidth:e.style.width});t.innerHTML=gtImg('兌換碼',300,null,26);e.parentNode.insertBefore(t,e);e.style.display='none'}}
