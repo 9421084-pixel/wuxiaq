@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v725','12/09',['戰鬥站位照官服影片量測重新調整：人物與血條改回官服大小，前後排不再擠在一起']],
  ['v724','12/09',['苦陀心法開放進階（照原版進階數值）']],
  ['v721','12/09',['論劍新增「陣容碼」切磋：可產生自己的陣容碼複製給朋友，貼上朋友的陣容碼即可跟他的陣容打一場（電腦操作，沒有獎勵也不扣次數）']],
  ['v720','12/09',['替補弟子只要放在替補位，與上陣弟子的緣分就直接生效，不用等戰鬥中替補上場']],
@@ -6370,7 +6371,9 @@ function bAssign(ls){const used=new Set();for(const u of ls){let q=null;if(u.pos
 const HDY={HA394:28,HA362:16};
 /* 使用者比對官服：官服戰場人物較大（使用者看過 1.2 倍後要稍小，定 1.12 倍）。以戰場中央（480,390）為基準整體放大，站位間距一起放大 */
 /* 使用者比對官服：官服血條貼在頭頂（幾乎壓到頭髮），原本 125 離頭太高，改 107 */const HBY=107;
-const BZM=1.12,BZX=x=>480+(x-480)*BZM,BZY=y=>390+(y-390)*BZM;
+/* 站位照官服影片量測（官服畫面換算成本版 960×540 座標）：血條中心 x＝480＋(陣位x−480)×0.847、y＝488.5−陣位y×0.84；
+   人物高度約 97、血條寬約 57（官服整個戰場約為原本配置的 0.85 倍）。人物縮放 BZM、腳底基準 BFY 依此換算 */
+let BZM=0.93,BPK=0.847,BPKY=0.84,BFY=592.5,BHK=0.87;const BZX=x=>480+(x-480)*BPK,BZY=y=>BFY-BPKY*y;
 const BSLOT=[[[232,209],[340,209],[121,209],[215,150],[136,268],[242,268],[104,150],[350,268],[326,150]],[[728,209],[620,209],[839,209],[745,150],[824,268],[718,268],[856,150],[610,268],[634,150]]];
 // 戰鬥特效圖集改成第一次進戰鬥才載入（原本一開遊戲就解碼 9 張大圖，手機切進來會卡）
 let FXPRE=0,L60=null;function fxPre(){if(!L60){L60={};fetch('a/ui/sk/l60.json').then(r=>r.json()).then(j=>{L60=j;img('a/ui/sk/l60.webp')}).catch(()=>{})}if(FXPRE||!FX2)return;FXPRE=1;for(const f of ['fxa0.jpg','fxa1.jpg','fxn0.webp','fxn1.webp','fxn2.webp','fxn3.webp','fxn4.webp','fxn5.webp','fxn6.webp'])img('a/fx2/'+f)}
@@ -6378,7 +6381,7 @@ function scene(b,bg,meta){fxPre();
  const cv=document.getElementById('cv');if(!cv)return;
  const c=cv.getContext('2d'),fin=!!(EVB?EVB.done:(last&&last.done)),m=[];
  [b.A,b.E].forEach((ls,side)=>{if(ls.some(u=>u.sl==null))bAssign(ls);ls.forEach(u=>{const q=u.sl;const P=(side?BSLOT[1]:BSLOT[0])[Math.min(8,q)];
-  const o={u,h:u.art||u.h,hx:BZX(P[0]+(side?-19:19)),y:BZY(540-P[1]+61),hpr:fin?u.hp/u.max:1,np:20,side,sc:(u.big?1.2:1)*BZM,ph:Math.random()*10,st:'idle',ts:0};
+  const o={u,h:u.art||u.h,hx:BZX(P[0]+(side?-19:19)),y:BZY(P[1]),hpr:fin?u.hp/u.max:1,np:20,side,sc:(u.big?1.2:1)*BZM,ph:Math.random()*10,st:'idle',ts:0};
   sheet(o.h);if(fin&&u.hp<=0){o.st='dead';o.ts=-1e9}m.push(o)})});
  (b.SB||[]).forEach(u=>{const o={u,h:u.art||u.h,hx:-999,y:-999,hpr:1,np:20,side:0,sc:(u.big?1.2:1)*BZM,ph:Math.random()*10,st:'idle',ts:0,hide:1};sheet(o.h);m.push(o)});
  if(m.some(o=>o.u.sk&&(o.u.sk.id==='SX053'||o.u.sk.id==='SA631')))for(const o of m)nzPrep(o.h);
@@ -6417,7 +6420,7 @@ function drawTitle(c,Z,t){if(Z.tt==null)return;const e=t-Z.tt;if(e<0)return;cons
  c.save();c.globalAlpha=a;if(q<1){const la=(1-q)*a;c.globalAlpha=la;const g=(x0,x1)=>{const gr=c.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.95)');return gr};
   c.fillStyle=g(0,CW/2-150);c.fillRect(0,y+16,CW/2-150,3);c.fillStyle=g(CW,CW/2+150);c.fillRect(CW/2+150,y+16,CW/2-150,3);c.globalAlpha=a}
  c.translate(CW/2,y);c.scale(sc,sc);if(Z.round>5)c.drawImage(im,0,91,187,65,-94*1.2,-33*1.2,187*1.2,65*1.2);else c.drawImage(im,0,0,252,91,-126,-45,252,91);c.restore()}
-function hpBar(c,o){const a=img('a/ui/fight/hpb.png'),b=img('a/ui/fight/hp.png');if(!a.complete||!b.complete)return;const w=66,h=17,x=o.hx+(o.ox||0)-w/2,y=o.y+(o.oy||0)+(o.hb!=null?o.hb:-140*SCALE*o.sc)-h-8;
+function hpBar(c,o){const a=img('a/ui/fight/hpb.png'),b=img('a/ui/fight/hp.png');if(!a.complete||!b.complete)return;const w=66*BHK,h=17*BHK,x=o.hx+(o.ox||0)-w/2,y=o.y+(o.oy||0)+(o.hb!=null?o.hb:-140*SCALE*o.sc)-h-8;
  c.drawImage(a,x,y,w,h);const r=Math.max(0,Math.min(1,o.hpr));if(r>0)c.drawImage(b,0,0,76*r,21,x,y,w*r,h);}
 // 介面文字（畫布）：整串都有原作隸書字圖就用字圖，否則整串用一般字型，不混排
 const FB='\"Noto Sans TC\",\"Microsoft JhengHei\",\"PingFang TC\",sans-serif',FBA="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif",FIMG=new Image();FIMG.src='a/ui/font/lishu.webp?v=3';const LSC=new Map(),LNUM=/[0-9A-Za-z+\-%/().:,×!?·]/;
@@ -6513,7 +6516,7 @@ function skillAnim(s,hp){if(!SC||!SC.m[s.u.i]||s.hits.some(h=>!SC.m[h.t.i]))retu
  ST(()=>{a.trail=dist==='near';if(dist==='near')lunge(a,t0,sk.an);else{a.st='atk';a.ts=now();a.tg=a;a.an=sk.an||null}if(NV)a.rdd=1},tMove);if(s.ht&&FX2&&FX2.fx.ui_ex_huti)ST(()=>hutiOn(Z,a,now()),400);// 原作：近身招式（含全體）跳到第一個目標面前；出招動作照 skills.visual.anim（NL＝運功、Attack＝出手）
  const tHit=tMove+(dist==='near'?320:200),h1=(he&&(!FX2||FX2.fx[he])?he:'')||RDEF[sk.r]||RDEF.single/* 原版特效檔缺的招式改用該範圍的預設命中特效 */,ms=s.hits.map(h=>Z.m[h.t.i]);
  let hx=t0.hx,hy=t0.y-50*t0.sc;
- if(sk.r==='all'){const P=BSLOT[t0.side?1:0][0];hx=BZX(P[0]);hy=BZY(540-P[1])}// 原作：全體招式的 hitEfx 放在敵方第 1 格（陣形中央）
+ if(sk.r==='all'){const P=BSLOT[t0.side?1:0][0];hx=BZX(P[0]);hy=BZY(P[1])-61*BPKY}// 原作：全體招式的 hitEfx 放在敵方第 1 格（陣形中央）
  else if(sk.r==='sweep'){const row=ms.filter(m=>Math.abs(m.hx-t0.hx)<40);hy=row.reduce((q,m)=>q+m.y-50*m.sc,0)/row.length}
  if(!he&&sk.r==='through')hx+=dir*120;
  ST(()=>{const n=now(),whole=sk.r==='all';Z.shk={t:n,d:320,a:whole?11:7};Z.fx.push({k:5,t:n,a:whole?.4:.25,col:a.side?'#ffd0c0':'#fff'});
