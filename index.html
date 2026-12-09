@@ -83,7 +83,7 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 .dl{background:#f6e7c4;border-radius:10px;padding:8px;position:relative}.dlt{display:flex;justify-content:space-between;font-weight:900;font-size:14px}.dpos{display:flex;flex-direction:column;align-items:flex-end;color:#a3261a}.dpos img{width:70px}.dpos>span{font-size:15px;color:#a3261a}.dzwt{position:relative;width:41px;height:41px;transform:scale(1.25);transform-origin:right top;margin-top:4px}.dzwt>.qa{position:absolute}.dstar{display:inline-flex;align-items:center;gap:2px}
 .dfig{position:relative;height:200px;display:flex;align-items:flex-end;justify-content:center}.dfig .pv{position:relative;z-index:1;margin-bottom:12px}.drendi{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:210px;opacity:.9}
 .darr{position:absolute;top:45%;border:0;background:none;padding:6px;z-index:2}.darr img{height:36px;opacity:.8}.darr.l{left:0;transform:scaleX(-1)}.darr.r{right:0}
-.dyt{text-align:center;margin-top:6px}.dyt>span{display:inline-block;background:url(a/ui/hero/bishua.png) center/100% 100%;padding:4px 26px;font-weight:900}
+.dyt{text-align:center;margin-top:2px}.dyt>span{display:inline-block;background:url(a/ui/hero/bishua.png) center/100% 100%;padding:4px 26px;font-weight:900}
 .dyf{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:4px;font-size:14px;color:#8a7a68;text-align:center}.dyf .act{color:#2a9a3a;font-weight:900}.dyf .yfsub{color:#c8781a;font-weight:900}.yfsubt{color:#c0600a;font-weight:700}
 .dr{display:flex;flex-direction:column;gap:6px}.dr .sk{background:#f6e7c4;border-radius:8px;padding:6px 8px;margin:0}.dr .sk .mut{color:#6a5438}
 .dslots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.ds{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;color:#4a3320;min-width:0}.ds small{font-size:11px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -5247,6 +5247,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v721','12/09',['論劍新增「陣容碼」切磋：可產生自己的陣容碼複製給朋友，貼上朋友的陣容碼即可跟他的陣容打一場（電腦操作，沒有獎勵也不扣次數）']],
  ['v720','12/09',['替補弟子只要放在替補位，與上陣弟子的緣分就直接生效，不用等戰鬥中替補上場']],
  ['v719','12/09',['天下第一兌換新增苦陀心法（勾玉 30000＋傳說令牌 90，每賽季限 1 次）','天下第一兌換新增分類頁籤：全部、道具、武學、裝備、魂魄、寶石、令牌']],
  ['v718','12/09',['戰鬥畫面比照官服：人物與站位放大一成多（1.12 倍）','雙方行動頭像改成官服的位置與大小','血條下移貼近頭頂','修正替補上場的弟子比其他人小一號']],
@@ -5423,6 +5424,40 @@ function aiDev(F,b,d,k,R){const team=F.team,cl=CLV[Math.max(1,Math.min(CLV.lengt
  F.qy={sign:{n:1,lv:Math.max(1,Math.min(QY.T.sign.length,Math.round(QY.T.sign.length*aiC(d)*(.3+.7*k)))),c:0,last:'',log:[]}};F.ksl=undefined;F.ss={n:1,L:{}};F.dgs={n:0,m:{}};F.bk=undefined;
  }finally{S=real}}
 function ljWithS(F,fn){const real=S;S=F;try{return fn()}finally{S=real}}
+// ---------- 陣容碼（本版自訂：遊戲沒有伺服器，玩家之間切磋用；把出戰陣容需要的存檔內容打包成一串文字，對方貼上後跟這份陣容打一場，比照論劍打對手陣容快照）----------
+// 只打包「計算出戰陣容實際讀到的存檔內容」：用 Proxy 記錄 myTeam／替補／ljTag 讀了哪些欄位，再照路徑複製出一份小存檔
+function lrSnap(){const R=new Map(),mark=(p,t)=>{const k=JSON.stringify(p),o=R.get(k);if(o==='all')return;if(o==='leaf'&&t==='obj')return;R.set(k,t)};
+ const mk=(o,p)=>new Proxy(o,{get(t,k,rv){const v=Reflect.get(t,k,rv);if(typeof k!=='string'||typeof v==='function')return v;const q=p.concat(k);if(v&&typeof v==='object'){if(Array.isArray(v)){mark(q,'all');return v}mark(q,'obj');return mk(v,q)}mark(q,'leaf');return v},
+  ownKeys(t){mark(p,'all');return Reflect.ownKeys(t)},has(t,k){if(typeof k==='string')mark(p.concat(k),'leaf');return Reflect.has(t,k)}});
+ const P=mk(S,[]);ljWithS(P,()=>{const U=myTeam();ljTag(P,U);try{subUnits()}catch(e){}});
+ const get=p=>p.reduce((o,k)=>o==null?undefined:o[k],S),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+ const ens=p=>{let o=F;for(let i=0;i<p.length;i++){const k=p[i];if(o[k]==null||typeof o[k]!=='object'){const src=get(p.slice(0,i+1));o[k]=Array.isArray(src)?[]:{}}o=o[k]}return o};
+ const F={};const L=[...R.entries()].map(([k,t])=>[JSON.parse(k),t]).sort((a,b)=>a[0].length-b[0].length);
+ for(const[p,t]of L){if(!p.length){if(t==='all')return cp(S);continue}
+  let cov=false;for(let i=1;i<p.length;i++)if(R.get(JSON.stringify(p.slice(0,i)))==='all'){cov=true;break}if(cov)continue;
+  if(t==='obj'){ens(p);continue}const v=get(p);if(v===undefined)continue;const par=ens(p.slice(0,-1));par[p[p.length-1]]=cp(v)}
+ return F}
+async function lrEnc(o){const s=JSON.stringify(o),st=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw')),b=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function lrDec(t){const b64=t.replace(/-/g,'+').replace(/_/g,'/'),bin=atob(b64+'==='.slice((b64.length+3)%4)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())}
+async function lrMake(){if(!S.team.filter(id=>S.heroes[id]).length)throw new Error('尚未佈陣');const F=lrSnap();F.sect=S.sect;const d=await lrEnc({v:1,n:S.sect,t:Date.now(),w:teamWorth?teamWorth():0,F});return`【武俠Q傳陣容碼】${S.sect}（身價 ${teamWorth?teamWorth():0}）\n複製整段，在遊戲「論劍 → 陣容碼」貼上即可切磋\nWXQ1.${d}`}
+async function lrRead(txt){const m=String(txt||'').match(/WXQ1\.([A-Za-z0-9_-]{20,})/);if(!m)throw new Error('找不到陣容碼');const o=await lrDec(m[1]);if(!o||o.v!==1||!o.F)throw new Error('陣容碼格式錯誤');return o}
+function lrOpen(){if(busy)return;const ov=document.createElement('div');ov.className='hiov';ov.style.zIndex=10001;
+ const ta='width:100%;box-sizing:border-box;height:58px;resize:none;border:2px solid #b08a4a;border-radius:8px;background:#fffaf0;color:#3a2410;font:13px/1.35 monospace;padding:6px;word-break:break-all';
+ const bt=(k,t)=>`<button class="aubtn2" type="button" data-lr="${k}">${qaImg('btn_01_up',44)}<span>${gtImg(t,300,null,20)}</span></button>`;
+ ov.innerHTML=`<div class="hibox nobm upbox"><div class="uphd">${wtTxt('陣容碼切磋',34)}</div><div class="upl" style="display:flex;flex-direction:column;gap:4px;overflow:visible">
+  <div><b style="font:900 18px 'Noto Sans TC',sans-serif;color:#3a2410">我的陣容碼</b><div style="font-size:14px;color:#6a4a24;margin:0 0 4px">把目前出戰陣容打包成文字，複製後貼給朋友；陣容變動要重新產生。</div><textarea readonly data-lr="out" style="${ta}" placeholder="按下方「產生並複製」"></textarea><div style="text-align:center;margin-top:2px">${bt('make','產生並複製')}</div></div>
+  <div><b style="font:900 18px 'Noto Sans TC',sans-serif;color:#3a2410">對手陣容碼</b><div style="font-size:14px;color:#6a4a24;margin:0 0 4px">貼上朋友給的整段文字跟他打一場；切磋沒有任何獎勵或損失。</div><textarea data-lr="in" style="${ta}" placeholder="在這裡貼上陣容碼"></textarea><div style="text-align:center;margin-top:2px">${bt('fight','開始切磋')}</div></div>
+ </div><div class="aubar"><button class="aubtn2" type="button" data-hiclose="1">${qaImg('btn_01_up',46)}<span>${gtImg('關閉',300,null,22)}</span></button></div></div>`;
+ document.body.appendChild(ov);const q=k=>ov.querySelector(`[data-lr="${k}"]`);
+ ov.onclick=async e=>{if(e.target===ov||e.target.closest('[data-hiclose]')){ov.remove();return}const b=e.target.closest('button[data-lr]');if(!b)return;
+  if(b.dataset.lr==='make'){try{const t=await lrMake();q('out').value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(er){}if(!ok){q('out').focus();q('out').select();try{ok=document.execCommand('copy')}catch(er){}}toast(ok?'陣容碼已複製，可以貼到 LINE 了':'請長按上方文字框全選後複製')}catch(er){toast(er.message==='尚未佈陣'?'必須先佈置好陣容':'產生失敗')}return}
+  if(b.dataset.lr==='fight'){let o;try{o=await lrRead(q('in').value)}catch(er){toast(er.message||'陣容碼錯誤');return}if(!S.team.filter(id=>S.heroes[id]).length){toast('必須先佈置好陣容才可開始戰鬥');return}
+   let U;try{U=lrUnits(o)}catch(er){console.error(er);toast('陣容碼資料錯誤，可能是版本不同');return}if(!U.E.length){toast('對方陣容沒有弟子');return}
+   if(!(await askYes(`對手：${o.n}\n身價：${o.w||0}\n確定開始切磋嗎？`,'陣容碼切磋')))return;ov.remove();lrFight(o,U)}}}
+function lrFight(o,U){if(busy)return;const A=myTeam();SKIP=false;busy=true;const bt=sim(null,U.E,A,{sbE:U.SB});EVB={kind:'lr',b:bt,name:o.n,done:null};tab=6;MAPV=false;render();window.scrollTo(0,0);
+ playBattle(bt,()=>{EVB=null;busy=false;render();toast(`與「${o.n}」切磋${bt.win?'勝利':'落敗'}！`)})}
+function lrUnits(o){const F=o.F;const E=ljTag(F,ljWithS(F,()=>myTeam()).map(u=>(u.side=1,u)));let SB=[];try{SB=ljWithS(F,()=>subUnits()).map(u=>(u.side=1,u.ai=1,u))}catch(e){}return{E,SB}}
+
 function ljAiUnits(b){const F=ljAiSave(b);return ljTag(F,ljWithS(F,()=>myTeam()).map(u=>(u.side=1,u)))}
 function ljTag(F,U){U.forEach(u=>{u.ai=1});ljWithS(F,()=>U.forEach(u=>{if(HM[u.h]&&S.heroes[u.h])u.tfl=tfLv(u.h)}));if(U[0]&&F.xv&&F.xv.cur)U[0].xvF=F;return U}
 // 前 20 名的參考戰力：一位活躍度普通、原本在第 21 名的電腦掌門現在的戰力（讓前 20 名始終高於成長中的電腦掌門）
@@ -5507,7 +5542,7 @@ function ljAnim(){clearInterval(window._ljt);window._ljt=setInterval(()=>{const 
 const LJSG={ljseg3:['ljseg3',603,[[-292,484],[-183,224],[-419,163]]],ljseg2:['ljseg2',640,[[-435,445],[-263,297],[-380,77]]],ljseg1:['ljseg1',640,[[-401,471],[-184,298],[-357,198]]]};
 // 原作 segIndeces＝{2,1,2,1,2,3}，由下往上疊：由上而下為 seg3、seg2、seg1、seg2、seg1、seg2，共6段18個站位
 const LJSEG=['ljseg3','ljseg2','ljseg1','ljseg2','ljseg1','ljseg2'].map(k=>LJSG[k]);
-function ljView(){if(EVB&&EVB.kind==='lj'&&!EVB.done)return`<div class="card qyb">${canvasTag}<div id="log"></div></div>`;
+function ljView(){if(EVB&&(EVB.kind==='lj'||EVB.kind==='lr')&&!EVB.done)return`<div class="card qyb">${canvasTag}<div id="log"></div></div>`;
  return`<div class="qyw"><div class="scl qyr" data-w="1136" data-h="640"><div class="scli qy lj" id="lji"></div></div></div>`}
 
 // 論劍山頂上方留白（原作捲到最上時，最高名次的對手連名牌與名次章都在畫面內）
@@ -5530,7 +5565,7 @@ function ljPlatAnim(R){if(LJPA)cancelAnimationFrame(LJPA.raf);const me=R.querySe
   st.forEach((e,i)=>{if(!e)return;const[x,yy,k]=orb((t-A.st0)/60000+i/4),w=parseFloat(e.style.width),h=parseFloat(e.style.height);e.style.transform=`translate(${x-w/2-base[i][0]}px,${-yy-h/2-base[i][1]}px)`;const z=k>=2?'1':'4';if(e.style.zIndex!==z)e.style.zIndex=z});
   A.raf=requestAnimationFrame(loop)};A.raf=requestAnimationFrame(loop)}
 function ljPlatMove(dy){const A=LJPA;if(!A||!dy)return;const off=Math.max(-20,Math.min(20,dy));const cur=A.py.from+(A.py.to-A.py.from)*Math.min(1,(performance.now()-A.py.t0)/A.py.d);A.py={from:cur,to:off,t0:performance.now(),d:250};}
-function ljAfter(){if(EVB&&EVB.kind==='lj'&&!EVB.done){scene(EVB.b,'bg_huashan',{l:S.sect,r:`${EVB.name}（第${EVB.r}名）`});return}
+function ljAfter(){if(EVB&&(EVB.kind==='lj'||EVB.kind==='lr')&&!EVB.done){scene(EVB.b,'bg_huashan',{l:S.sect,r:EVB.kind==='lr'?`${EVB.name}（切磋）`:`${EVB.name}（第${EVB.r}名）`});return}
  const R=document.getElementById('lji');if(!R)return;try{ljAiTick()}catch(e){}const g=ljTick(),l=ljS(),me=ljMe(),A=QY.A.background;
  // 原作 16:9 畫面寬 1136：背景放大 1.25 倍、山體右緣貼齊畫面右緣、浮石平台在左
  let h=`<i class="qa" style="left:0;top:0;width:1136px;height:769px;background:url(a/ui/ljbg.jpg) 0 0/1136px 769px no-repeat"></i><div class="qa ljsc" id="ljsc"><div class="ljcol">`;
@@ -5551,6 +5586,7 @@ function ljAfter(){if(EVB&&EVB.kind==='lj'&&!EVB.done){scene(EVB.b,'bg_huashan',
  qtx(T,'txtRemainTime',`${ljMaxN()-l.used}/${ljMaxN()}`);qtx(T,'txtNotice',l.log[0]||'點選山上的對手發起挑戰；勝過排名較高者即可交換名次。');
  if(ljZbTodo()){qshow(T,'spTanhaoZB',1);qshow(T,'txtTanhaoZB',1);qtx(T,'txtTanhaoZB','!');[qn(T,'spTanhaoZB'),qn(T,'txtTanhaoZB')].forEach(e=>{if(e){e.style.pointerEvents='auto';e.style.cursor='pointer';e.onclick=ev=>{ev.stopPropagation();ljZb('rankBonus')}}})}
  qn(T,'btnClose').onclick=()=>{tab=0;MAPV=true;render()};qn(T,'btnHelp').onclick=()=>gonglue('lunjian');qn(T,'btnRefresh').onclick=()=>{ljNR(1);LJSC=null;render();toast('已刷新對手')};qn(T,'btnViewRank').onclick=()=>ljRank(Math.max(1,Math.ceil(Math.min(l.rank,LJN-1)/10)));
+ /* 本版自訂：陣容碼切磋入口，放在左側直排按鈕最下方（三顆原作按鈕往上挪一點空出位置） */{[['btnLibao',-40],['btnViewRank',-40],['btnRefresh',-40]].forEach(([n,d])=>{const e=qn(T,n);if(e)e.style.top=(parseFloat(e.style.top)+d)+'px'});const e=qn(T,'btnRefresh'),y=e?parseFloat(e.style.top)+96:460;const z=qAdd(T,`<button class="fbautob nobm" type="button" aria-label="陣容碼">${qaImg('btn_lanyuan_up',76)}<span>${gtImg('陣容碼',300,null,17)}</span></button>`,{l:30,t:y,w:76,h:76});z.style.pointerEvents='auto';z.style.zIndex=60;z.querySelector('button').onclick=lrOpen}
  {const lb=qn(T,'btnLibao');lb.onclick=ljDaily;/* 禮包鈕被自己平台的人物蓋住：拉到最上層 */lb.style.zIndex=60;lb.style.pointerEvents='auto';let p=lb.parentElement;while(p&&p!==T){if(getComputedStyle(p).position!=='static'&&!p.style.zIndex)p.style.zIndex=60;p=p.parentElement}}{const c=qn(T,'btnChat');if(c)c.onclick=()=>toast('單機版沒有聊天頻道')}(qn(T,'btnXiulian')||{}).onclick=()=>{const ids=S.team.filter(i=>S.heroes[i]);if(!ids.length)return;HDRET={tab:6,MAPV:false,xl:1};tab=1;XLV=ids[0];render()};/* 原作 XiuLianView 關閉＝popFullScreen：回論劍 */
  const sc=R.querySelector('#ljsc');sc.scrollTop=LJSC!=null?LJSC:sc.scrollHeight;let ly=sc.scrollTop;sc.onscroll=()=>{LJSC=sc.scrollTop;ljPlatMove(sc.scrollTop-ly);ly=sc.scrollTop};dragScrollY(sc);ljPlatAnim(R);
  {const w=R.closest('.qyw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)*.6}if(g)toast(`論劍名次收益：聲望 +${g}`)}
