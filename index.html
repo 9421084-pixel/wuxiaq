@@ -3679,13 +3679,13 @@ function qyAfter(){
 // 原作規則：掌門 16 級以上開放；每名弟子 1 武魂＋1 禦魂；屬性 5～8 條＝普通／稀世／驚世／絕世；
 // 洗煉丹重洗前 4 條、高級洗煉丹重洗條數與第 5～8 條、修正丹只重洗數值；精粹類用新數值區間與新權重；專屬石保證出現指定弟子的專屬屬性；
 // 特殊屬性（弟子專屬「基礎」、魂石全體）要用魂石仙靈激活才生效；數值屬性直接加、百分比屬性乘；無序、金剛本身是百分比，直接相加。
-// 本版自訂（原作由伺服器決定）：新魂石與高級洗煉的條數機率 5條55%／6條28%／7條13%／8條4%；同一顆魂石不出現重複屬性；身價＝各條數值×valueMax÷attrMax 總和；每次洗煉／激活消耗 1 個道具。
+// 本版自訂（原作由伺服器決定）：新魂石與高級洗煉的條數機率 5條55%／6條28%／7條13%／8條4%；同一顆魂石可出現重複屬性（照官服）；身價＝各條數值×valueMax÷attrMax 總和；每次洗煉／激活消耗 1 個道具。
 const SSN={ap:'武力',mp:'內力',hp:'氣血',dex:'身法',dp:'防禦',chr:'暴擊',crr:'抗暴',hr:'命中',dr:'閃避',cm:'會心',lianji:'連擊',zhansha:'斬殺',tuxi:'突襲',huti:'護體',houjia:'混元',hard:'金剛',xixue:'歸元',podan:'破膽',hunhou:'回春',poji:'破擊',jianding:'堅定',random:'無序',all:'全體',basis:'基礎'};
 const SSG=['普通','稀世','驚世','絕世'],SSW=['ID1315','ID1316','ID1317','ID1319','ID1416','ID1417','ID1419'];
 function ssS(){const o=S.ss||(S.ss={n:1,L:{}});o.L=o.L||{};return o}
 const ssUnlock=()=>cf().lv>15;
 function ssCount(){const r=Math.random();return r<.55?5:r<.83?6:r<.96?7:8}
-function ssRollA(t,nw,ex,force){const A=D.ssa;let tid=force;if(!tid){const P=Object.keys(A).filter(k=>A[k][9]===t&&!ex.includes(k)),tot=P.reduce((a,k)=>a+A[k][nw?8:7],0);let q=Math.random()*tot;tid=P[P.length-1];for(const k of P){q-=A[k][nw?8:7];if(q<0){tid=k;break}}}return[tid,ssRollV(tid,nw),A[tid][10]?0:1]}
+function ssRollA(t,nw,ex,force){const A=D.ssa;let tid=force;if(!tid){/* 使用者確認官服沒有限制：同一顆魂石可以出現重複屬性（不再排除已有的屬性） */const P=Object.keys(A).filter(k=>A[k][9]===t),tot=P.reduce((a,k)=>a+A[k][nw?8:7],0);let q=Math.random()*tot;tid=P[P.length-1];for(const k of P){q-=A[k][nw?8:7];if(q<0){tid=k;break}}}return[tid,ssRollV(tid,nw),A[tid][10]?0:1]}
 function ssRollV(tid,nw){const a=D.ssa[tid],lo=a[nw?4:2],hi=a[nw?5:3],v=lo+Math.random()*(hi-lo);return hi<1?Math.round(v*10000)/10000:Math.round(v)}
 function ssNew(t){const L=[],n=ssCount();for(let i=0;i<n;i++)L.push(ssRollA(t,0,L.map(x=>x[0])));const s=ssS(),id='s'+(s.n++);s.L[id]={t,a:L,h:''};return id}
 const ssGrade=x=>Math.max(1,Math.min(4,x.a.length-4));
@@ -5248,6 +5248,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v737','12/10',['魂石洗煉改回官服規則：同一顆魂石可以出現重複的屬性（例如多條身法）']],
  ['v736','12/10',['龍系列陣法緣分統一為天地絕命陣','龍.譽「一陽指力」改為心法緣分「步步生蓮」（裝備淩波微步）','龍.竹「天山折梅」改為心法緣分「八荒六合」（裝備唯我獨尊功）']],
  ['v734','12/09',['修煉改為「修多少點就加多少屬性」：氣血修 8 點就是氣血 +8（雞血 +16），不再乘成長值與等級','修煉預覽、修煉結果、修煉效果詳情、屬性加成視窗數字一致']],
  ['v733','12/09',['心情值上限從 100 調高到 10000（原版數值），可用無塵丹、清涼丹往上存']],
