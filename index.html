@@ -5248,6 +5248,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v736','12/10',['龍系列陣法緣分統一為天地絕命陣','龍.譽「一陽指力」改為心法緣分「步步生蓮」（裝備淩波微步）','龍.竹「天山折梅」改為心法緣分「八荒六合」（裝備唯我獨尊功）']],
  ['v734','12/09',['修煉改為「修多少點就加多少屬性」：氣血修 8 點就是氣血 +8（雞血 +16），不再乘成長值與等級','修煉預覽、修煉結果、修煉效果詳情、屬性加成視窗數字一致']],
  ['v733','12/09',['心情值上限從 100 調高到 10000（原版數值），可用無塵丹、清涼丹往上存']],
  ['v732','12/09',['修煉結果與群修統計改成顯示實際增加的數值（跟修煉效果詳情一致）']],
@@ -5301,7 +5302,7 @@ function updAuto(){const top=UPDLOG[0][0];let seen='';try{seen=localStorage.getI
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)tip()});window.updTipShow=tip;
  const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});setInterval(chk,10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 // 兌換碼（本版自訂）：每個兌換碼每份存檔限用一次，紀錄在 S.cdk
-const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]},'WANTONG2026':{n:'絕.頑童招募帖',g:[['IX3521',1]]},'LQ120D7XK':{n:'龍系列覺醒禮包',h:[['HA395',120],['HA396',120],['HA397',120]],g:[['EA997',1],['EA998',1],['EA999',1],['EA1000',1],['EA1001',1],['EA9961',1],['EA9962',1],['EA9963',1],['EA9964',1],['EA9965',1],['EA9971',1],['EA9972',1],['EA9973',1],['EA9974',1],['EA9975',1],['SA667',1],['SA666',1],['SA526',1],['SA002',1],['SA501',1],['SA001',1]]}};
+const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]},'WANTONG2026':{n:'絕.頑童招募帖',g:[['IX3521',1]]},'LQ120D7XK':{n:'龍系列覺醒禮包',h:[['HA395',120],['HA396',120],['HA397',120]],g:[['EA997',1],['EA998',1],['EA999',1],['EA1000',1],['EA1001',1],['EA9961',1],['EA9962',1],['EA9963',1],['EA9964',1],['EA9965',1],['EA9971',1],['EA9972',1],['EA9973',1],['EA9974',1],['EA9975',1],['SA667',1],['SA666',1],['SA006',1],['SA002',1],['SA014',1],['SA001',1]]}};
 function openCdk(){if(!QY){qyLoad().then(openCdk);return}
  qyPop('gm',(R,close)=>{const fld=qAdd(R,'<input class="gmin" maxlength="20" autocomplete="off" placeholder="請輸入兌換碼">',{l:300,t:296,w:322,h:40});const inp=fld.querySelector('input');fld.style.pointerEvents='auto';inp.style.pointerEvents='auto';
   qtx(R,'str_ui_155','每個兌換碼限用一次');qtx(R,'str_ui_156','請掌門輸入兌換碼');qtx(R,'str_ui_153','兌換碼');qhide(R,'btnRandom');R.querySelectorAll('[data-im="art_font_btn_suiji"]').forEach(e=>e.style.display='none');{const e=R.querySelector('[data-im="art_font_mingpaigengming"]');if(e){const t=document.createElement('div');t.className=e.className;t.style.cssText=e.style.cssText;t.style.position='absolute';Object.assign(t.style,{background:'none',display:'flex',alignItems:'center',justifyContent:'center',width:'auto',minWidth:e.style.width});t.innerHTML=gtImg('兌換碼',300,null,26);e.parentNode.insertBefore(t,e);e.style.display='none'}}
