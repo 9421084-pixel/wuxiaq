@@ -5301,13 +5301,13 @@ function updAuto(){const top=UPDLOG[0][0];let seen='';try{seen=localStorage.getI
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)tip()});window.updTipShow=tip;
  const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});setInterval(chk,10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 // 兌換碼（本版自訂）：每個兌換碼每份存檔限用一次，紀錄在 S.cdk
-const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]},'WANTONG2026':{n:'絕.頑童招募帖',g:[['IX3521',1]]}};
+const CDK={'NIEHUO2026':{n:'涅火復生陣',g:[['FA036',1]]},'WANTONG2026':{n:'絕.頑童招募帖',g:[['IX3521',1]]},'LQ120D7XK':{n:'龍系列覺醒禮包',h:[['HA395',120],['HA396',120],['HA397',120]],g:[['EA997',1],['EA998',1],['EA999',1],['EA1000',1],['EA1001',1],['EA9961',1],['EA9962',1],['EA9963',1],['EA9964',1],['EA9965',1],['EA9971',1],['EA9972',1],['EA9973',1],['EA9974',1],['EA9975',1],['SA667',1],['SA666',1],['SA526',1],['SA002',1],['SA501',1],['SA001',1]]}};
 function openCdk(){if(!QY){qyLoad().then(openCdk);return}
  qyPop('gm',(R,close)=>{const fld=qAdd(R,'<input class="gmin" maxlength="20" autocomplete="off" placeholder="請輸入兌換碼">',{l:300,t:296,w:322,h:40});const inp=fld.querySelector('input');fld.style.pointerEvents='auto';inp.style.pointerEvents='auto';
   qtx(R,'str_ui_155','每個兌換碼限用一次');qtx(R,'str_ui_156','請掌門輸入兌換碼');qtx(R,'str_ui_153','兌換碼');qhide(R,'btnRandom');R.querySelectorAll('[data-im="art_font_btn_suiji"]').forEach(e=>e.style.display='none');{const e=R.querySelector('[data-im="art_font_mingpaigengming"]');if(e){const t=document.createElement('div');t.className=e.className;t.style.cssText=e.style.cssText;t.style.position='absolute';Object.assign(t.style,{background:'none',display:'flex',alignItems:'center',justifyContent:'center',width:'auto',minWidth:e.style.width});t.innerHTML=gtImg('兌換碼',300,null,26);e.parentNode.insertBefore(t,e);e.style.display='none'}}
   qn(R,'btnCancel').onclick=close;
   qn(R,'btnOk').onclick=()=>{const v=inp.value.trim().toUpperCase();if(!v){toast('請輸入兌換碼');return}const c=CDK[v];if(!c){toast('兌換碼錯誤');return}
-   S.cdk=S.cdk||{};if(S.cdk[v]){toast('這個兌換碼已經使用過了');return}S.cdk[v]=Date.now();const o=[];c.g.forEach(([x,n])=>giveDrop(x,n,o));save();close();toast(`兌換成功，獲得${o.join('、')}`);render()};
+   S.cdk=S.cdk||{};if(S.cdk[v]){toast('這個兌換碼已經使用過了');return}S.cdk[v]=Date.now();const o=[];/* h：直接給弟子（等級、普通＋完美覺醒全滿） */(c.h||[]).forEach(([id,lv])=>{const H=S.heroes[id]||(S.heroes[id]={lv:1,exp:0,tp:0});H.lv=Math.max(H.lv||1,lv);H.exp=0;H.awk=5;H.awp=5;o.push(`弟子・${HM[id].n}（${lv}級・覺醒全滿）`)});c.g.forEach(([x,n])=>giveDrop(x,n,o));save();close();toast(`兌換成功，獲得${o.join('、')}`);render()};
   setTimeout(()=>inp.focus(),50)})}
 // ---------- 論劍（原作 LunJianView／arena：排名挑戰、每日 5 次、間隔 25 秒、名次每 10 分鐘給聲望、每日排名獎勵、論劍等級與爭霸獎勵）----------
 const LJN=5001;let LJSC=null;
