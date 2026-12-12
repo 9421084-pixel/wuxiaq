@@ -4661,7 +4661,7 @@ function mjAutoRun(q,n){const L=q.last,k=L.k||mjK(),M=QY.T.mj[0];q.used++;const 
  setTimeout(()=>mjRewPop('一鍵闖關結算:',n,r.st,[['silver',sil],...(gold?[['gold',gold]]:[]),...(scp?[['ID189',scp]]:[]),...Object.entries(tot)]),200)}
 // 使用者指定：魔教「自動闖關」（原名推演闖關）：以玩家目前戰力實際推演戰鬥（電腦自動挑關、自動加點），推演到打不過為止，直接結算推演關數的 65%（比手動少 35%）。
 //  使用者指定：與手動闖關只能擇一（今日已開始手動就不能推演；推演後本日不能再手動）；消耗 3 次勇闖次數；需傳說月卡以上；推演時敵人再強 30%，之後改為 60%。
-//  以下為本版自訂：每關由難到易挑第一個打得贏的對手；每 3 關加點時挑買得起的最高檔（三檔每星效益相同）；推演上限 3000 關；推演結果計入排行。
+//  以下為本版自訂：每關由難到易挑第一個打得贏的對手；每 3 關加點時挑買得起的最高檔（三檔每星效益相同）；推演到打不過為止（原本上限 3000 關，依使用者回報取消；保險上限推演 3 分鐘）；推演結果計入排行。
 // 仿原作按鈕美術字（art_font_btn_*：隸書、上白下金漸層、深褐描邊），給原作沒有現成美術字的按鈕用
 // 隸書字庫缺字（挖、跳）時，從原作同字的美術字取出字身當字形，再用同一套漸層／描邊重畫，讓整排字一致（本版自訂作法）
 const GTART={'挖':['font_wk_wakuang',0,.5],'跳':['art_font_btn_tiaoguo',0,.44]};
@@ -4682,14 +4682,14 @@ const GTC=new Map();function goldTxt(t,o){const K=t+(o?'|'+o.k:'');let r=GTC.get
 function gtBox(cv){if(cv._bb)return cv._bb;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=0,y1=0;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return cv._bb=x1>=x0?{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}:{x:0,y:0,w:cv.width,h:cv.height}}
 function gtImg(t,w,o,hh){try{const g=goldTxt(t,o);if(!g)throw 0;const b=gtBox(g),cv=document.createElement('canvas');cv.width=b.w;cv.height=b.h;cv.getContext('2d').drawImage(g,-b.x,-b.y);return `<img src="${cv.toDataURL()}" alt="${t}" style="display:block;${hh?`height:${hh}px;width:auto;max-width:${w}px;object-fit:contain`:`width:${w}px;height:auto`}">`}catch(e){return esc(t)}}
 function mjSimLbl(){try{const g=goldTxt('自動闖關');if(!g)throw 0;const b=gtBox(g),cv=document.createElement('canvas');cv.width=b.w;cv.height=b.h;cv.getContext('2d').drawImage(g,-b.x,-b.y);return `<img src="${cv.toDataURL()}" alt="自動闖關" style="display:block;width:112px;height:auto">`}catch(e){return '自動闖關'}}
-const MJSR=.65,MJSMAX=3000,MJSN=3,MJSD=1.6;let MJSB=false,MJSIMX=1;
+const MJSR=.65,MJSMAX=99999,MJSN=3,MJSD=1.6;let MJSB=false,MJSIMX=1;
 function mjSimWhy(q){if(ykLv()<3)return'yk';if(q.run||q.used>0)return'used';if(mjN()-q.used<MJSN)return'n';return''}
 function mjSimAsk(q){const w=mjSimWhy(q);if(w==='yk'){ykNeed(3,'自動闖關');return}if(w==='used'){toast('今日已手動闖關，自動與手動只能擇一');return}if(w==='n'){toast(`自動闖關需要 ${MJSN} 次勇闖次數`);return}
  askYes(`電腦以目前陣容自動闖到打不過為止（自動闖關時敵人強 60%），結算所闖關數的 65% 並發放獎勵。消耗 ${MJSN} 次勇闖次數，之後今日不能再手動闖關，確定自動闖關？`,'自動闖關').then(v=>{if(v)mjSimRun(q)})}
 async function mjSimRun(q){if(MJSB||mjSimWhy(q))return;if(!S.team.length){toast('請先到佈陣安排出戰弟子');return}
  MJSB=true;const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#ffe9a8;font:700 22px sans-serif;text-shadow:0 0 4px #000';ov.textContent='自動闖關中…';document.body.appendChild(ov);
  const v={n:0,st:0,sp:0,bo:{hp:0,ap:0,dp:0,mp:0,dex:0}},snap=[{st:0,sp:0}],ks=[];MJSIMX=MJSD;
- try{while(v.n<MJSMAX){let won=null;for(const k of[2,1,0]){const f=mjFoes(k,v.n),A=myTeam().map(u=>mjBoost(u,v.bo)),b=sim(null,f.E,A);if(b.win){won=[k,starRate(b).n*QY.T.mj[k].f];break}}
+ const t0=Date.now();try{while(v.n<MJSMAX&&Date.now()-t0<180000){/* 使用者回報只打到 3000 就停：取消 3000 關上限，改成打到打不過為止（保險：最多推演 3 分鐘） */let won=null;for(const k of[2,1,0]){const f=mjFoes(k,v.n),A=myTeam().map(u=>mjBoost(u,v.bo)),b=sim(null,f.E,A);if(b.win){won=[k,starRate(b).n*QY.T.mj[k].f];break}}
    if(!won)break;v.n++;v.st+=won[1];ks.push(won);
    if(v.n%3===0){const p=MJA.map(x=>x[0]).sort(()=>Math.random()-.5),ch=[0,1,2].map(i=>[p[i],MJC[i]]).filter(([,c])=>v.st-v.sp>=c).pop();if(ch){v.sp+=ch[1];v.bo[ch[0]]+=ch[1]}}
    snap.push({st:v.st,sp:v.sp});if(v.n%5===0){ov.textContent=`自動闖關中… 第 ${v.n} 關`;await new Promise(r=>setTimeout(r,0))}}}
@@ -5250,6 +5250,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v744','12/13',['勇闖魔教自動闖關取消 3000 關上限，改成打到打不過為止']],
  ['v743','12/12',['古代寶藏群俠獎改回官服規則：收集數量超過的每一檔獎勵都能一起領（獨佔名次另計，元寶返利取最高一檔）']],
  ['v742','12/12',['武學宗師（黃裳、青青、三寶太監、酒神）的團隊技能改成擁有弟子就對全隊生效，不用上陣','移除絕.丐公、絕.毒峰、絕.帝燈、絕.老邪身上複製來的武學宗師氣']],
  ['v741','12/12',['行囊道具頁新增分類按鈕（全部、寶箱禮包、丹藥消耗、兌換券令牌、材料、其他）','禮包、寶箱、VIP 經驗道具可選擇一次使用的個數','獲得物品清單的武學圖示修正']],
