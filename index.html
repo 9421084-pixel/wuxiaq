@@ -3975,7 +3975,7 @@ function chXgPop(){const M=chMerged();if(!M.some(g=>Object.keys(g).length)){toas
 // 原作規則：門派 15 級參加；活動期間每消耗 1 點體力、1 點元氣或 1 個元寶得 1 片地圖殘片；全服殘片達門檻依序開啟 5 個寶藏，每人可瓜分一次；
 // 個人殘片排今日排行（翌日領）與最終排行（活動結束後領），獨佔名次需達門檻（部分要 VIP／白金特權），群俠獎凡高於門檻皆可領；部分名次有消費元寶返利。
 // 本版自訂：每月 8 日 0 點開始（使用者指定與消費好禮、搖錢樹錯開），收集 3 天（原版最後一版只有前 3 天有獎勵），再 2 天領獎期；全服進度＝本派殘片＋模擬其他門派（每天約 14000 片）；
-// 門檻 average×coefficient＝10000（3000／8000／15000／27000／42000）；排行對手為模擬門派；瓜分需本派至少收集 1 片；只領符合的最高一格；
+// 門檻 average×coefficient＝10000（3000／8000／15000／27000／42000）；排行對手為模擬門派；瓜分需本派至少收集 1 片；群俠獎符合的每一檔都能一起領（照官服，使用者指定）；
 // 返利＝該日（最終排行為全期）消耗元寶×返利比例；需白金特權的名次以月卡（月光寶劍）等級 1 以上視為達成。
 // ---------- 每月活動檔期（本版自訂，依使用者指定：消費活動每月 2 次、古代寶藏與搖錢樹各 1 次，彼此錯開）----------
 // 消費活動（排行）：每月 1～7 日、15～21 日；古代寶藏：8 日起收集 3 天、再 2 天領獎（8～12 日）；搖錢樹：22～28 日；各檔期皆從當日 0 點開始
@@ -4008,6 +4008,8 @@ function gbList(d){const g=gbS(),P=gbPeriod(),t=Date.now(),frac=dd=>Math.max(0,M
 // 本派在第 d 榜可得的那一格（獨佔：名次到且條件符合；群俠：高於門檻；取最高一格）
 function gbMyRank(d){const C=GBR[d],L=gbList(d),pos=L.findIndex(x=>x.me),me=L[pos];if(!me||me.sc<=0)return-1;
  for(let r=0;r<10;r++){const[only,cond,vip,yk]=C[r];if(only){if(r===pos&&me.sc>cond&&vipLv()>=vip&&(!yk||ykLv()>=yk))return r}else if(me.sc>cond)return r}return-1}
+/* 使用者指定（照官服）：群俠獎凡高於門檻的每一檔都能一起領；獨佔名次另計。返利不疊加，取最高一檔 */function gbMyRanks(d){const C=GBR[d],L=gbList(d),pos=L.findIndex(x=>x.me),me=L[pos],o=[];if(!me||me.sc<=0)return o;
+ for(let r=0;r<10;r++){const[only,cond,vip,yk]=C[r];if(only){if(r===pos&&me.sc>cond&&vipLv()>=vip&&(!yk||ykLv()>=yk))o.push(r)}else if(me.sc>cond)o.push(r)}return o}
 function gbClaimable(d){const P=gbPeriod(),t=Date.now();if(d===0)return t>=P.end&&t<P.close;return t>=P.start+d*GBD&&t<P.close&&d<=3}
 function gbGive(t,n,out){if(t.startsWith('S:')){addSoul(t.slice(2),n,out);return}if(IM.gm&&IM.gm[t]){gmGive(t,n);out.push(`${IM.gm[t][0]}×${n}`);return}giveDrop(t,n,out)}
 const gbNm=t=>t.startsWith('S:')?(HM[t.slice(2)]?HM[t.slice(2)].n+'魂魄':t):IM.gm&&IM.gm[t]?IM.gm[t][0]:vipName(t);
@@ -4053,7 +4055,7 @@ function gbRank(R){const P=gbPeriod(),di=Math.min(3,gbDayIdx()),d=GBT?0:di,C=GBR
   if(who){qtx(N,'labelMenpai',who.n);qtx(N,'labelCollect','收集:');qtx(N,'txtCollect',who.sc);{const e=qn(N,'labelMenpai');if(e&&who.me)e.style.color='rgb(186,50,26)'}}
   else if(only)qtx(N,'labelRange','虛位以待（需達到登榜條件)');
   if(!only){qtx(N,'txtQunxia',`凡收集數量高於${cond}可獲得此獎勵`);const e=qn(N,'txtQunxia');if(e){e.classList.add('nobm');Object.assign(e.style,{color:'rgb(34,34,34)',top:'582px',fontSize:'21px'})}}
-  const mine=gbMyRank(d)===r;qshow(N,'bgArchive',!only&&mine);qshow(N,'labelArchive',!only&&mine);qtx(N,'labelArchive','已到達');
+  const mine=gbMyRanks(d).includes(r);qshow(N,'bgArchive',!only&&mine);qshow(N,'labelArchive',!only&&mine);qtx(N,'labelArchive','已到達');
   const bt=items.slice(0,2).map(([t,n])=>`${gbNm(t)}x${n}`);if(reb>0)bt.unshift(`消費元寶返利${Math.round(reb*100)}%`);qtx(N,'txtBonus_1',bt[0]||'');qtx(N,'txtBonus_2',bt[1]||'');
   const mg=[...N.querySelectorAll('button')].find(b=>b.dataset.im==='btn_fangdajing_up');if(mg){pe2(mg).onclick=()=>gbLook(items,reb)}})}
 function gbLook(items,reb){const cnt={};items.forEach(([t,n])=>{cnt[gbNm(t)+(n>1?` ${n}`:'')]=1});if(reb>0)cnt[`消費元寶返利${Math.round(reb*100)}%`]=1;resPop('獎勵預覽',cnt)}
@@ -4062,13 +4064,13 @@ function gbCondPop(d){const C=GBR[d];qyPop('gb_db',(R,close)=>{pe2(qn(R,'btnTuic
   qtx(N,'txtYourRank',`第${r+1}名`);qtx(N,'txtLevel','無門派等級要求');qtx(N,'txtNum',yk?`需白金特權以上且收集地圖殘片數量高於${cond}`:`收集地圖殘片數量需高於${cond}`);qtx(N,'txtVip',vip?`需要達到VIP${vip}級`:'')});bmApply(R)})}
 function gbAwardPop(){const g=gbS();qyPop('gb_jl',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;qtx(R,'labelCaption','本派獎勵');const sv=qn(R,'svBonus');sv.innerHTML='';Object.assign(sv.style,{overflowY:'auto',pointerEvents:'auto',scrollbarWidth:'none'});
  [1,2,3,0].forEach((d,k)=>{const d0=document.createElement('div');d0.className='qa';d0.style.cssText=`left:0;top:${k*70}px;width:535px;height:70px`;d0.innerHTML=`<div class="qa" style="left:0;top:-570px;width:535px;height:640px">${QY.L.gb_jln}</div>`;sv.appendChild(d0);const N=d0.firstChild;
-  qtx(N,'labelDayIndex',d?`第${'一二三四五'[d-1]}日獎勵`:'最終排行獎勵');const can=gbClaimable(d),r=can?gbMyRank(d):-1,got=!!g.rk[d];
+  qtx(N,'labelDayIndex',d?`第${'一二三四五'[d-1]}日獎勵`:'最終排行獎勵');const can=gbClaimable(d),r=can?gbMyRank(d):-1,got=!!g.rk[d];/* 可領多檔 */
   const wait=!can;['btnLookup','labelLookup','btnAward','chAward','chAwarded'].forEach(n=>qshow(N,n,!wait&&r>=0));qshow(N,'labelUnarchive',wait||r<0);qtx(N,'labelUnarchive',wait?'敬請期待':'未獲獎');
-  if(!wait&&r>=0){qshow(N,'chAward',!got);qshow(N,'chAwarded',got);const b=qn(N,'btnAward');pe2(b);if(got)b.style.filter='grayscale(1)';b.onclick=()=>{if(got)return;gbClaim(d,r);close();gbAwardPop()};pe2(qn(N,'btnLookup')).onclick=()=>gbLookup(d,r)}});bmApply(R)})}
-function gbLookup(d,r){const[only,cond,,,reb,items]=GBR[d][r];qyPop('gb_ck',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;pe2(qn(R,'btnOk')).onclick=close;qtx(R,'labelCaption','可領獎勵');const sv=qn(R,'svBonus');sv.innerHTML='';
+  if(!wait&&r>=0){qshow(N,'chAward',!got);qshow(N,'chAwarded',got);const b=qn(N,'btnAward');pe2(b);if(got)b.style.filter='grayscale(1)';b.onclick=()=>{if(got)return;gbClaim(d);close();gbAwardPop()};pe2(qn(N,'btnLookup')).onclick=()=>gbLookup(d)}});bmApply(R)})}
+function gbLookup(d){const rs=gbMyRanks(d);qyPop('gb_ck',(R,close)=>{pe2(qn(R,'btnClose')).onclick=close;pe2(qn(R,'btnOk')).onclick=close;qtx(R,'labelCaption','可領獎勵');const sv=qn(R,'svBonus');sv.innerHTML='';
  const d0=document.createElement('div');d0.className='qa';d0.style.cssText='left:0;top:0;width:500px;height:170px';d0.innerHTML=`<div class="qa" style="left:0;top:-570px;width:500px;height:640px">${QY.L.gb_ckn}</div>`;sv.appendChild(d0);const N=d0.firstChild;
- qtx(N,'txtLevel',only?`第${r+1}名:`:`高於${cond}:`);qtx(N,'txtRewards',(reb>0?`消費元寶返利${Math.round(reb*100)}%、`:'')+(reb>0?items.slice(0,2):items).map(([t,n])=>`${gbNm(t)}x${n}`).join('、'));{const e=qn(N,'txtRewards');if(e){e.classList.add('nobm');e.style.height='160px'}}bmApply(R)})}
-function gbClaim(d,r){const g=gbS();if(g.rk[d])return;const[,,,,reb,items]=GBR[d][r],cnt={},out=[];g.rk[d]=1;items.forEach(([t,n])=>{gbGive(t,n,out);cnt[gbNm(t)+` ${n}`]=1});
+ qtx(N,'txtLevel',`共 ${rs.length} 檔:`);qtx(N,'txtRewards',rs.map(r=>{const[only,cond,,,reb,items]=GBR[d][r];return(only?`第${r+1}名：`:`高於${cond}：`)+(reb>0?`返利${Math.round(reb*100)}%、`:'')+(reb>0?items.slice(0,2):items).map(([t,n])=>`${gbNm(t)}x${n}`).join('、')}).join('\n'));{const e=qn(N,'txtRewards');if(e){e.classList.add('nobm');e.style.height='160px';e.style.whiteSpace='pre-line';e.style.overflowY='auto';e.style.pointerEvents='auto'}}bmApply(R)})}
+function gbClaim(d){const g=gbS();if(g.rk[d])return;const rs=gbMyRanks(d);if(!rs.length)return;const tot={};let reb=0;rs.forEach(r=>{const[,,,,rb,items]=GBR[d][r];reb=Math.max(reb,rb||0);items.forEach(([t,n])=>tot[t]=(tot[t]||0)+n)});const cnt={},out=[];g.rk[d]=1;Object.entries(tot).forEach(([t,n])=>{gbGive(t,n,out);cnt[gbNm(t)+` ${n}`]=1});
  if(reb>0){const yb=d?gbYbDay(d):[1,2,3,4,5].reduce((a,x)=>a+gbYbDay(x),0),v=Math.floor(yb*reb);if(v>0){S.gold=(S.gold||0)+v;cnt[`元寶 ${v}（返利）`]=1}}save();toast('領取成功！');if(Object.keys(cnt).length)resPop(d?`第${'一二三'[d-1]}日排行獎勵`:'最終排行獎勵',cnt);render()}
 // ---------- 不敗神話（原作 CantLoss：CantLossIntro／ActiveView／ComingView／BossIntroView／MainView／KilledResult／LastResultView；ccbi UI_qiyu(_2)/a_bubaishenhua_*）----------
 // 原作規則（clnew.dis CantLossUtil）：主角 9 級開放；每隻魔頭第一次挑戰付 5 本血書；每場打到我方全滅，造成的傷害即成績；冷卻 50 秒；
@@ -5248,6 +5250,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v743','12/12',['古代寶藏群俠獎改回官服規則：收集數量超過的每一檔獎勵都能一起領（獨佔名次另計，元寶返利取最高一檔）']],
  ['v742','12/12',['武學宗師（黃裳、青青、三寶太監、酒神）的團隊技能改成擁有弟子就對全隊生效，不用上陣','移除絕.丐公、絕.毒峰、絕.帝燈、絕.老邪身上複製來的武學宗師氣']],
  ['v741','12/12',['行囊道具頁新增分類按鈕（全部、寶箱禮包、丹藥消耗、兌換券令牌、材料、其他）','禮包、寶箱、VIP 經驗道具可選擇一次使用的個數','獲得物品清單的武學圖示修正']],
  ['v740','12/11',['隱秘黑市「陣容」新增7週年心法寶箱（四護法兌換券×1，每週限 1 次）']],
