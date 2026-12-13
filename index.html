@@ -3129,9 +3129,9 @@ function opList(A,E,XVT,WZR,XVE){const o=[],G='rgb(35,156,61)',P='rgb(222,50,255
   (WZR||[]).filter(x=>x[0]===sd).forEach(([,sid])=>{const[k,v]=WZ[sid];o.push({s:sd,v:`我方${WZN[k]}+${Math.round(v*100)}%`,col:G,e:{mp:'mp',atk:'ap',spd:'dex',hp:'hp'}[k]})});
   if(L.some(u=>sxOf(u,'xixingdafa')))o.push({s:sd,v:'吸星大法',col:G});if(L.some(u=>sxOf(u,'subHudun')))o.push({s:sd,v:'紫霞功',col:P});if(L.some(u=>sxOf(u,'subNotDead')))o.push({s:sd,v:'三屍腦神丹',col:P})}
  return o}
-function wzSids(L,mine){const o=new Set();for(const u of L){const sid=HM[u.h]&&HM[u.h].sid;if(WZ[sid])o.add(sid)}if(mine)for(const sl of zwSlots()){const sid=sl&&sl.u&&S.heroes[sl.u]&&HM[sl.u]&&HM[sl.u].sid;if(WZ[sid])o.add(sid)}return o}
+function wzSids(L,mine){const o=new Set();for(const u of L){const sid=HM[u.h]&&HM[u.h].sid;if(WZ[sid])o.add(sid)}if(mine){for(const sl of zwSlots()){const sid=sl&&sl.u&&S.heroes[sl.u]&&HM[sl.u]&&HM[sl.u].sid;if(WZ[sid])o.add(sid)}/* 使用者指定：自己擁有武學宗師弟子就生效，不必上陣／替補／助戰（原版要上場） */for(const h of Object.keys(S.heroes)){const sid=HM[h]&&HM[h].sid;if(WZ[sid])o.add(sid)}}return o}
 function wzApply(A,E,opt){const mine=A.length&&A.every(u=>u.side===0&&S.heroes[u.h])&&!(opt&&opt.nozw);const r=[];
- for(const[L,B,my]of[[A,(opt&&opt.subA)||[],mine],[E,(opt&&opt.subE)||[],0]]){const ss=wzSids([...L,...B],my);for(const sid of ss){const[k,v]=WZ[sid];for(const u of[...L,...B]){const d=Math.round((u[k]||0)*v);u[k]=(u[k]||0)+d;if(k==='hp')u.max=u.hp}r.push([L===A?0:1,sid])}}
+ for(const[L,B,my]of[[A,(opt&&opt.subA)||[],mine],[E,(opt&&opt.subE)||[],0]]){const ss=wzSids([...L,...B],my);for(const sid of ss){const[k,v]=WZ[sid];/* 自己的隊伍：擁有的宗師加成已算進弟子能力（hst），開場只顯示文字，不再重複乘 */if(my&&L===A)for(const u of[...L,...B])if(!(u.side===0&&S.heroes[u.h])){const d=Math.round((u[k]||0)*v);u[k]=(u[k]||0)+d;if(k==='hp')u.max=u.hp}if(!(my&&L===A))for(const u of[...L,...B]){const d=Math.round((u[k]||0)*v);u[k]=(u[k]||0)+d;if(k==='hp')u.max=u.hp}r.push([L===A?0:1,sid])}}
  return r}
 function sim(li,E0,A0,opt){
  SUBON.clear();
@@ -5250,6 +5250,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v745','12/13',['武學宗師團隊技能修正：擁有黃裳、青青、三寶太監、酒神就會在戰鬥開場加成（不必上陣、替補或助戰），並修正以前上陣時戰鬥中加成被算兩次的問題']],
  ['v744','12/13',['勇闖魔教自動闖關取消 3000 關上限，改成打到打不過為止']],
  ['v743','12/12',['古代寶藏群俠獎改回官服規則：收集數量超過的每一檔獎勵都能一起領（獨佔名次另計，元寶返利取最高一檔）']],
  ['v742','12/12',['武學宗師（黃裳、青青、三寶太監、酒神）的團隊技能改成擁有弟子就對全隊生效，不用上陣','移除絕.丐公、絕.毒峰、絕.帝燈、絕.老邪身上複製來的武學宗師氣']],
