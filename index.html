@@ -2945,9 +2945,8 @@ function xlDrug(kind,id){const o=S.heroes[id],L=kind==='h'?['ID080','ID023']:['I
    const ic=qn(R,'spItemIcon'+n);if(ic&&!ic.dataset.done){ic.dataset.done=1;ic.style.display='none';qAdd(ic.parentElement,itIco(I[4],86),qBox(ic))}
    qshow(R,'btnUse'+n,hv>0);qshow(R,'txtUse'+n,hv>0);qshow(R,'txtRemainNum'+n,hv>0);qshow(R,'btnBuyUse'+n,hv<=0);qshow(R,'txtBuyUse'+n,hv<=0);
    const use=buy=>{if(kind==='h'&&xlHeart(o)>=XLHMAX){toast(`心情已達上限 ${XLHMAX}，無需吃藥！`);return}
-    if(kind!=='h'&&xlRate(o,D.xl.it[XLG().a[XLSEL]])>=1){toast('修煉成功率已達100%，無需吃藥！');return}
-    /* 本版自訂（使用者指定；原作一次只能吃一顆）：可選擇使用數量，最多吃到心情上限／成功率100%為止 */
-    if(!buy){const u=XLUSE[t],need=kind==='h'?Math.ceil((XLHMAX-xlHeart(o))/u[1]):Math.ceil((1-xlRate(o,D.xl.it[XLG().a[XLSEL]]))/u[1]-1e-9),mx=Math.max(1,Math.min(99,hv,need));
+    /* 本版自訂（使用者指定；原作一次只能吃一顆）：可選擇使用數量；心情最多吃到上限，成功率可超過100%存起來（每次修煉扣5%） */
+    if(!buy){const u=XLUSE[t],need=kind==='h'?Math.ceil((XLHMAX-xlHeart(o))/u[1]):99,mx=Math.max(1,Math.min(99,hv,need));
      bagQty(t,mx,null,'使用',q=>{let k=0;for(;k<q;k++)if(!xlUse(id,t))break;save();toast(`使用${IM.it[t][0]}×${k}成功！`);fill();render()});return}
     if(buy){if((S.gold||0)<price){toast('元寶不足');return}vipPay(price);S.items[t]=(S.items[t]||0)+1}xlUse(id,t);save();toast(buy?'購買並使用成功！':'使用成功！');fill();render()};
    pe2(qn(R,'btnUse'+n)).onclick=()=>use(false);pe2(qn(R,'btnBuyUse'+n)).onclick=()=>use(true)})};fill()})}
@@ -5254,6 +5253,7 @@ function openRename(){if(!QY){qyLoad().then(openRename);return}
 // UPDLOG：每次上傳在最前面加一筆 [版本, 日期, [更新內容…]]，版本要和 sw.js 的 V 一致。
 // 開遊戲時版本比這台裝置上次看過的新，就自動跳出公告（新手教學中、剛建立的帳號不跳）；設置裡「更新公告」可隨時查看。
 const UPDLOG=[
+ ['v748','12/14',['修煉成功率道具可吃超過 100%，多的會存起來，每修煉一次扣 5%（單次成功率最高仍算 100%）']],
  ['v747','12/14',['修煉恢復心情、提升成功率的道具可選擇使用數量（最多 99 個，會自動算到心情上限或成功率 100% 為止）']],
  ['v746','12/13',['行囊新增搜尋功能（道具、口訣、碎片頁都能搜尋）','碎片頁新增分類：武學／陣法／裝備／召喚符／口訣／寶石','口訣頁新增分類：氣血／武力／內力／身法／防禦／其他']],
  ['v745','12/13',['武學宗師團隊技能修正：擁有黃裳、青青、三寶太監、酒神就會在戰鬥開場加成（不必上陣、替補或助戰），並修正以前上陣時戰鬥中加成被算兩次的問題']],
